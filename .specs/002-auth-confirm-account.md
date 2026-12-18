@@ -91,6 +91,7 @@ Sem confirmação a pessoa cadastrada não consegue entrar na plataforma. Esta f
   - Cookie same-origin via proxy do Vite (`/api` → API); sem CORS com credenciais. `Secure` quando `NODE_ENV=production`.
   - CA-04 no Playwright com a API interceptada por `page.route` (padrão do `e2e/sign-up.spec.ts`); o fluxo real com banco é coberto pelos testes Supertest.
   - O guard e o repositório de sessões ficam reutilizáveis (exportados pelo módulo `auth`) para a `003` e a `005`.
+  - Auditoria do `implement-me` (subagent, sem perguntas ao usuário): spec validada sem lacunas bloqueantes. Premissas não bloqueantes adotadas: respostas `200` com o objeto plano `{ id, firstName, lastName, email }`; cookie `session` lido sem `cookie-parser`; página sem `token` mostra o erro sem chamar a API; falha que não seja `400` mostra mensagem de falha temporária; a área privada só redireciona em `401` (outras falhas oferecem "Try again"); `/app/*` desconhecido mostra 404 dentro da área privada.
 
 ## Pontos em aberto
 

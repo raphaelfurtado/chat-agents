@@ -12,13 +12,6 @@ async function fillSignUp(page: Page, confirmPassword = "analytical-engine") {
   await page.getByLabel("Confirm password").fill(confirmPassword);
 }
 
-test("the root redirects to the sign-up page", async ({ page }) => {
-  await page.goto("/");
-
-  await expect(page).toHaveURL(/\/auth\/sign-up$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Create your account" })).toBeVisible();
-});
-
 test("signing up shows the generic confirmation message", async ({ page }) => {
   let requestBody: unknown;
   await page.route("**/api/v1/auth/sign-up", async (route) => {

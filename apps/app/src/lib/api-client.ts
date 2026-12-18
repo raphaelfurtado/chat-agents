@@ -43,3 +43,15 @@ export function fieldErrorsFrom(error: unknown): Record<string, string> | null {
 
   return entries.length > 0 ? Object.fromEntries(entries) : null;
 }
+
+/** Reads JSON from the versioned API on the same origin; the session cookie goes along. */
+export async function getJson<TResponse>(path: string): Promise<TResponse> {
+  const response = await fetch(path, { headers: { Accept: "application/json" } });
+  const data: unknown = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    throw new ApiError(response.status, data);
+  }
+
+  return data as TResponse;
+}

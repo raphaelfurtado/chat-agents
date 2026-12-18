@@ -16,21 +16,22 @@ chat-agents/
 │  │  │  ├─ app.module.ts
 │  │  │  └─ modules/
 │  │  │     ├─ health/           # GET /api/v1/health → {"status":"ok"}
-│  │  │     ├─ auth/             # sign-up (domain, application, infrastructure, interface)
+│  │  │     ├─ auth/             # sign-up, confirmação de conta e sessão (SessionGuard)
 │  │  │     └─ shared/           # DatabaseService (Drizzle), EmailService, ZodValidationPipe, SupabaseService
 │  │  ├─ drizzle.config.ts       # gera migrações em ../../supabase/migrations
 │  │  └─ test/                   # E2E com Supertest (Vitest) e support/test-database.ts (PGlite)
 │  └─ app/                       # React + Vite, porta 5173
 │     ├─ src/
 │     │  ├─ main.tsx             # QueryClientProvider + RouterProvider
-│     │  ├─ app/routes.tsx       # / → /auth/sign-up, /auth/*, 404
-│     │  ├─ features/auth/       # AuthLayout e página /auth/sign-up
+│     │  ├─ app/routes.tsx       # / → /app, /auth/*, /app/* (AppLayout com sessão), 404
+│     │  ├─ features/auth/       # AuthLayout, /auth/sign-up, /auth/confirm-account e sessão
 │     │  ├─ index.css            # Tailwind v4 + tokens pastel + @font-face
 │     │  ├─ components/ui/       # base shadcn/ui (Button, Input, Label)
 │     │  ├─ lib/                 # cn (utils.ts) e cliente HTTP (api-client.ts)
 │     │  ├─ assets/fonts/        # GeistVF.woff e GeistMonoVF.woff
 │     │  └─ test/setup.ts
 │     ├─ e2e/sign-up.spec.ts     # Playwright do fluxo de sign-up (API interceptada)
+│     ├─ e2e/confirm-account.spec.ts # Playwright da confirmação e da área privada (API interceptada)
 │     ├─ components.json         # config shadcn/ui
 │     └─ vite.config.ts
 ├─ packages/
@@ -78,8 +79,8 @@ chat-agents/
 
 ### Workspaces
 
-- `apps/api` (`api`): API Nest.js na porta 3000. Todos os endpoints ficam sob `/api/v1` (`configureApp()` em `src/app.setup.ts`, usado pelo `main.ts` e pelos testes); `GET /api/v1/health` responde `{"status":"ok"}`. Módulos: `health`, `auth` (`POST /api/v1/auth/sign-up`) e `shared` (`DatabaseService`, `EmailService`, `ZodValidationPipe` e `SupabaseService`). Scripts: `dev` (`tsc-watch` + `node --env-file-if-exists=../../.env dist/main.js`), `build` (`tsc -p tsconfig.build.json`), `start` (também carrega o `.env` da raiz), `lint`, `format`, `codes:fix`, `types:check`, `test` (Vitest), `test:e2e` (Vitest + Supertest) e `db:generate` (`drizzle-kit generate`).
-- `apps/app` (`app`): SPA React + Vite na porta 5173, com `react-router` (`src/app/routes.tsx`): `/` redireciona para `/auth/sign-up`, páginas públicas em `/auth/*`, 404 para o resto. Chamadas à API usam caminhos relativos (`/api/v1/...`), e o Vite faz proxy de `/api` para `API_URL` (lido do `.env` da raiz, padrão `http://localhost:3000`). Tailwind v4 configurado via `@tailwindcss/vite`, tokens pastel e base shadcn/ui em `src/index.css`, `src/lib/utils.ts` e `src/components/ui/` (`button.tsx`, `input.tsx`, `label.tsx`); fontes Geist declaradas via `@font-face`. Scripts: `dev`, `build`, `preview`, `lint`, `format`, `codes:fix`, `types:check`, `test` (Vitest + Testing Library) e `test:e2e` (Playwright).
+- `apps/api` (`api`): API Nest.js na porta 3000. Todos os endpoints ficam sob `/api/v1` (`configureApp()` em `src/app.setup.ts`, usado pelo `main.ts` e pelos testes); `GET /api/v1/health` responde `{"status":"ok"}`. Módulos: `health`, `auth` (`POST /api/v1/auth/sign-up`, `POST /api/v1/auth/confirm-account`, `GET /api/v1/auth/session`; exporta `SessionGuard` e `SessionRepository`) e `shared` (`DatabaseService`, `EmailService`, `ZodValidationPipe` e `SupabaseService`). Scripts: `dev` (`tsc-watch` + `node --env-file-if-exists=../../.env dist/main.js`), `build` (`tsc -p tsconfig.build.json`), `start` (também carrega o `.env` da raiz), `lint`, `format`, `codes:fix`, `types:check`, `test` (Vitest), `test:e2e` (Vitest + Supertest) e `db:generate` (`drizzle-kit generate`).
+- `apps/app` (`app`): SPA React + Vite na porta 5173, com `react-router` (`src/app/routes.tsx`): `/` redireciona para `/app`, páginas públicas em `/auth/*` (`sign-up`, `confirm-account`), área privada em `/app/*` protegida pelo `AppLayout` (consulta `GET /api/v1/auth/session`; sem sessão → `/auth/sign-in`), 404 para o resto. A sessão é um cookie `httpOnly` same-origin graças ao proxy. Chamadas à API usam caminhos relativos (`/api/v1/...`), e o Vite faz proxy de `/api` para `API_URL` (lido do `.env` da raiz, padrão `http://localhost:3000`). Tailwind v4 configurado via `@tailwindcss/vite`, tokens pastel e base shadcn/ui em `src/index.css`, `src/lib/utils.ts` e `src/components/ui/` (`button.tsx`, `input.tsx`, `label.tsx`); fontes Geist declaradas via `@font-face`. Scripts: `dev`, `build`, `preview`, `lint`, `format`, `codes:fix`, `types:check`, `test` (Vitest + Testing Library) e `test:e2e` (Playwright).
 - `packages/ui` (`@repo/ui`): componentes React compartilhados, exportados via `./*` → `./src/*.tsx` (ex.: `@repo/ui/button`). Hoje contém `Button` (exige `appName`), `Card` e `Code` como stubs iniciais.
 - `packages/typescript-config` (`@repo/typescript-config`): `base.json`, `nest.json`, `react-vite.json` e `react-library.json`.
 
@@ -116,19 +117,19 @@ chat-agents/
 
 - **Idioma:** código, identificadores, rotas de páginas, endpoints, payloads, mensagens da API, e-mails e textos de UI em **en-US**; a documentação em `.docs/` continua em pt-BR (ver [DEVELOPMENT.md](./DEVELOPMENT.md)).
 - **Versionamento da API:** todo endpoint fica sob `/api/v1/*`; os de autenticação sob `/api/v1/auth/*`.
-- **Rotas do app:** páginas de autenticação são públicas e ficam em `/auth/*`; páginas autenticadas ficarão em `/app/*` (área privada criada pela spec `002-auth-confirm-account`).
+- **Rotas do app:** páginas de autenticação são públicas e ficam em `/auth/*`; páginas autenticadas ficam em `/app/*`, protegidas por sessão (cookie `httpOnly` `session`, token opaco guardado como hash na tabela `sessions`, 7 dias; ver ADR 0005).
 - **Acesso a dados:** Drizzle ORM sobre o Postgres do Supabase via `DATABASE_URL`. A conexão é aberta sob demanda pelo `DatabaseService` (`modules/shared/database`). O schema de cada tabela fica no módulo dono (`modules/<domínio>/infrastructure/*.schema.ts`). Tabelas de domínio não são acessadas pelo `@supabase/supabase-js`.
 - **Migrações:** altere o schema e rode `bun run db:generate` (gera `supabase/migrations/<timestamp>_<nome>.sql` e atualiza `supabase/migrations/meta/`); aplique com `bun run db:migrate`. Não escreva à mão SQL de tabelas que estão no schema do Drizzle. As tabelas são criadas com RLS habilitado e sem políticas, para que a Data API do Supabase (chave anônima) não as exponha; a API usa o papel `postgres`.
 - **E-mails:** sempre pelo `EmailService` (`modules/shared/email`). Com `NODE_ENV=production` o envio é feito pelo **Resend** (`RESEND_API_KEY`); em qualquer outro valor (ou sem `NODE_ENV`), pela inbox de teste (sandbox) do **Mailtrap** (`MAILTRAP_API_TOKEN`, `MAILTRAP_SANDBOX_ID`). O remetente vem de `EMAIL_FROM`/`EMAIL_FROM_NAME`. Só os adapters em `modules/shared/email/providers/` importam os SDKs.
 
 ### Decisões arquiteturais
 
-Registradas em [`./.adrs/`](../.adrs/): fundação em [`0001-fundacao.md`](../.adrs/0001-fundacao.md) e convenções de API, dados, e-mail e rotas do app em [`0004-auth-sign-up.md`](../.adrs/0004-auth-sign-up.md).
+Registradas em [`./.adrs/`](../.adrs/): fundação em [`0001-fundacao.md`](../.adrs/0001-fundacao.md) e convenções de API, dados, e-mail e rotas do app em [`0004-auth-sign-up.md`](../.adrs/0004-auth-sign-up.md); sessão, confirmação de conta e área privada em [`0005-002-auth-confirm-account.md`](../.adrs/0005-002-auth-confirm-account.md).
 
 ## Direção planejada
 
 - **Back-end**: evoluir `apps/api/src/modules` com camadas + Vertical Slices por domínio (`auth` já existe; `agents`, `connectors` etc.), conforme [DEVELOPMENT.md](./DEVELOPMENT.md).
-- **Front-end**: área privada `/app/*` e telas de produto no `apps/app`, consumindo `@repo/ui` e as bases de Tailwind/shadcn.
+- **Front-end**: telas de produto na área privada `/app/*` no `apps/app`, consumindo `@repo/ui` e as bases de Tailwind/shadcn.
 - **Produto**: concluir a autenticação (specs `002` a `005` em `.specs/`) e implementar experts, conectores e demandas em specs próprias.
 - **Banco de dados**: PostgreSQL via Supabase, com migrações versionadas em `supabase/migrations/`.
 - **Observabilidade**: stack LGTM já disponível localmente; instrumentação dos fluxos e dashboards entram com as features.

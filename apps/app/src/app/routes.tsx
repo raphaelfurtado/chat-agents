@@ -1,20 +1,32 @@
 import { Navigate, type RouteObject } from "react-router";
 import { AuthLayout } from "@/features/auth/auth-layout";
+import { ConfirmAccountPage } from "@/features/auth/confirm-account/confirm-account-page";
 import { SignUpPage } from "@/features/auth/sign-up/sign-up-page";
-import { NotFoundPage } from "./not-found-page";
+import { HomePage } from "@/features/home/home-page";
+import { AppLayout } from "./app-layout";
+import { NotFoundPage, PrivateNotFoundPage } from "./not-found-page";
 
 /**
- * Public pages live under /auth/*; private pages will live under /app/* (spec 002).
- * Until the private area exists, the root sends people to sign up.
+ * Public pages live under /auth/*; private pages live under /app/*, behind the
+ * session check in AppLayout (no session → /auth/sign-in). The root opens the home.
  */
 export const routes: RouteObject[] = [
-  { path: "/", element: <Navigate to="/auth/sign-up" replace /> },
+  { path: "/", element: <Navigate to="/app" replace /> },
   {
     path: "/auth",
     element: <AuthLayout />,
     children: [
       { index: true, element: <Navigate to="/auth/sign-up" replace /> },
       { path: "sign-up", element: <SignUpPage /> },
+      { path: "confirm-account", element: <ConfirmAccountPage /> },
+    ],
+  },
+  {
+    path: "/app",
+    element: <AppLayout />,
+    children: [
+      { index: true, element: <HomePage /> },
+      { path: "*", element: <PrivateNotFoundPage /> },
     ],
   },
   { path: "*", element: <NotFoundPage /> },
