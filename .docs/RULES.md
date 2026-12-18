@@ -25,5 +25,5 @@ Regras de processo obrigatórias para qualquer desenvolvimento neste repositóri
 5. **Racionais** das decisões, implementações e mudanças feitas.
 6. **Commit e push (ao final de cada spec)**
    - Ao concluir a execução de uma spec, rode o comando `/commit-and-push` do OpenCode (fluxo em `.opencode/commands/commit-and-push.md`): analise `git status`/diffs, gere uma mensagem em **Conventional Commits** (validada pelo commitlint), faça `git add`, commit e push.
-   - Inclua o trailer de co-autoria `Co-authored-by: opencode <noreply@opencode.ai>`.
+   - Inclua o trailer de co-autoria `Co-authored-by: OpenCode Agent <opencode-agent@opencode.invalid>`.
    - Não use `--no-verify`, force push nem commit vazio. Sem remote configurado ou fora de uma branch, pare e reporte o bloqueio sem commitar.

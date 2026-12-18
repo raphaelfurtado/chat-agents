@@ -8,7 +8,7 @@ Regras aplicáveis a qualquer tarefa, mudança ou correção de código.
 - **DRY por padrão**, evitando abstração prematura: duplicação pontual (WET) é aceitável quando extrair uma abstração criaria acoplamento ou complexidade desnecessários.
 - **TypeScript estrito**: o `base.json` já ativa `strict` e `noUncheckedIndexedAccess`; não relaxe flags para "resolver" erros.
 - Siga o padrão e o estilo do código ao redor.
-- Ferramental: **OXLint** para lint e **OXFmt** para formatação (configs na raiz e por workspace); **Lefthook + lint-staged** rodam ambos no `pre-commit`, e **commitlint** (`@commitlint/config-conventional`) valida a mensagem no hook `commit-msg`. Mensagens de commit seguem **Conventional Commits** (`tipo(escopo opcional): descrição`). Ao final de cada spec, o comando `/commit-and-push` do OpenCode (`.opencode/commands/commit-and-push.md`) analisa as mudanças, gera a mensagem, faz `git add`, commit e push com o trailer `Co-authored-by: opencode <noreply@opencode.ai>`.
+- Ferramental: **OXLint** para lint e **OXFmt** para formatação (configs na raiz e por workspace); **Lefthook + lint-staged** rodam ambos no `pre-commit`, e **commitlint** (`@commitlint/config-conventional`) valida a mensagem no hook `commit-msg`. Mensagens de commit seguem **Conventional Commits** (`tipo(escopo opcional): descrição`). Ao final de cada spec, o comando `/commit-and-push` do OpenCode (`.opencode/commands/commit-and-push.md`) analisa as mudanças, gera a mensagem, faz `git add`, commit e push com o trailer `Co-authored-by: OpenCode Agent <opencode-agent@opencode.invalid>`.
 
 ## Arquitetura (back-end)
 

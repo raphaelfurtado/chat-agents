@@ -108,13 +108,13 @@ bun run test:e2e
 - **TypeScript estrito** compartilhado em `packages/typescript-config` (`strict`, `noUncheckedIndexedAccess`).
 - **Lefthook + lint-staged** (`lefthook.yml`, `.lintstagedrc.json`): o hook `pre-commit` roda OXLint `--fix` e OXFmt nos arquivos em stage.
 - **commitlint + Conventional Commits** (`commitlint.config.mjs`, `@commitlint/config-conventional`): o hook `commit-msg` valida a mensagem de commit no padrão `tipo(escopo opcional): descrição` (ex.: `feat: adiciona validação de commits`, `fix(api): corrige rota`).
-- **Comando `/commit-and-push`** (`.opencode/commands/commit-and-push.md`): usado ao final de cada spec, analisa as mudanças pendentes, gera a mensagem em Conventional Commits, faz `git add`, commit (com os hooks ativos) e `git push`. O commit inclui o trailer `Co-authored-by: opencode <noreply@opencode.ai>`.
+- **Comando `/commit-and-push`** (`.opencode/commands/commit-and-push.md`): usado ao final de cada spec, analisa as mudanças pendentes, gera a mensagem em Conventional Commits, faz `git add`, commit (com os hooks ativos) e `git push`. O commit inclui o trailer `Co-authored-by: OpenCode Agent <opencode-agent@opencode.invalid>`.
 
 ## Commits e push
 
 - Mensagens seguem **Conventional Commits** e são validadas no hook `commit-msg`.
 - Ao final de cada spec (ou quando quiser commitar tudo e enviar), rode `/commit-and-push` no OpenCode: o comando inspeciona `git status`/diffs, gera a mensagem, valida no commitlint, faz `git add -A`, cria o commit e executa o push.
-- Todo commit criado pelo comando inclui o trailer `Co-authored-by: opencode <noreply@opencode.ai>`.
+- Todo commit criado pelo comando inclui o trailer `Co-authored-by: OpenCode Agent <opencode-agent@opencode.invalid>`.
 - Requer um remote configurado (`git remote -v`) e uma branch ativa; sem remote ou fora de branch, o comando aborta sem commitar. Não usa `--no-verify` nem force push.
 
 ## Documentação

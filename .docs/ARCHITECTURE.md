@@ -78,7 +78,7 @@ chat-agents/
 - **OXFmt**: `.oxfmtrc.json` na raiz (`printWidth` 100, aspas duplas, ponto e vírgula, `trailingComma: all`) com ignores para `node_modules`, builds, caches, lockfiles, `.agents/.claude/.hermes` e fontes.
 - **TypeScript**: `tsconfig.json` na raiz para `scripts/**/*.ts`; configs dos workspaces estendem `@repo/typescript-config`.
 - **Lefthook + lint-staged + commitlint**: `lefthook.yml` executa `bunx lint-staged` no `pre-commit` e `bunx commitlint --edit {1}` no `commit-msg`; `.lintstagedrc.json` roda `oxlint --fix` + `oxfmt` em arquivos JS/TS e `oxfmt` em JSON/CSS/Markdown/YAML/HTML. `commitlint.config.mjs` estende `@commitlint/config-conventional` (Conventional Commits: `tipo(escopo): descrição`).
-- **Comando `/commit-and-push`**: `.opencode/commands/commit-and-push.md` define o comando do OpenCode que analisa as mudanças pendentes, gera a mensagem em Conventional Commits com o trailer `Co-authored-by: opencode <noreply@opencode.ai>`, faz `git add -A`, commit (com hooks ativos) e push; é executado ao final de cada spec pelo `implement-me`.
+- **Comando `/commit-and-push`**: `.opencode/commands/commit-and-push.md` define o comando do OpenCode que analisa as mudanças pendentes, gera a mensagem em Conventional Commits com o trailer `Co-authored-by: OpenCode Agent <opencode-agent@opencode.invalid>`, faz `git add -A`, commit (com hooks ativos) e push; é executado ao final de cada spec pelo `implement-me`.
 - **Infra**: `scripts/lib/infra.ts` centraliza execução cross-platform de comandos, verificação do Docker/Supabase CLI e uso de `process.execPath` + `x supabase` (via `bunx`).
 
 ### Tasks do Turborepo

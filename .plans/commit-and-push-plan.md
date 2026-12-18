@@ -12,7 +12,7 @@ Criar o comando do OpenCode `/commit-and-push` (`.opencode/commands/commit-and-p
 
 - **Tipo de comando:** comando customizado do OpenCode (v2), em `.opencode/commands/commit-and-push.md`, invocado como `/commit-and-push` (a geração da mensagem exige análise das mudanças pelo agente). A documentação do OpenCode V2 foi consultada em `https://opencode.ai/docs/commands`.
 - **Formato do commit:** Conventional Commits validado por commitlint (já configurado no hook `commit-msg`): `tipo(escopo opcional): descrição`, header/corpo <= 100 caracteres, tipos permitidos pelo `@commitlint/config-conventional`.
-- **Co-autoria:** trailer obrigatório `Co-authored-by: opencode <noreply@opencode.ai>` no rodapé da mensagem, separado do corpo por linha em branco.
+- **Co-autoria:** trailer obrigatório `Co-authored-by: OpenCode Agent <opencode-agent@opencode.invalid>` no rodapé da mensagem, separado do corpo por linha em branco.
 - **Escopo do stage/push:** `git add -A` (todas as mudanças pendentes, respeitando `.gitignore`), commit único e `git push`; sem `--no-verify`, sem `--force`/`--force-with-lease`, sem commit vazio.
 - **Ausência de mudanças:** se não houver mudanças pendentes, não cria commit; se houver commits locais à frente do upstream, apenas faz push; caso contrário, informa que não há nada a fazer.
 - **Remote/upstream ausente:** validar `git remote -v` e upstream antes de commitar; sem remote (ou sem remoto determinável), aborta com mensagem clara, sem commit. Se houver remote mas a branch não tiver upstream, usa `origin` (ou o único remoto) com `git push -u <remoto> <branch>`.
@@ -40,7 +40,7 @@ Criar o comando do OpenCode `/commit-and-push` (`.opencode/commands/commit-and-p
 
 ## QA e verificação manual
 
-- `bunx commitlint` com mensagem válida contendo `Co-authored-by: opencode <noreply@opencode.ai>` → exit 0.
+- `bunx commitlint` com mensagem válida contendo `Co-authored-by: OpenCode Agent <opencode-agent@opencode.invalid>` → exit 0.
 - `bunx commitlint` com mensagem fora do padrão → exit 1.
 - Revisão de `.opencode/commands/commit-and-push.md` e de `.agents/skills/implement-me/SKILL.md`.
 - `bun run codes:fix`, `bun run lint`, `bun run types:check`.
@@ -48,7 +48,7 @@ Criar o comando do OpenCode `/commit-and-push` (`.opencode/commands/commit-and-p
 
 ## Resultado
 
-- `.opencode/commands/commit-and-push.md` criado (comando `/commit-and-push` do OpenCode V2) com inspeção do Git, geração de mensagem Conventional Commits, validação via `bunx commitlint`, trailer `Co-authored-by: opencode <noreply@opencode.ai>`, `git add -A`, commit com hooks ativos e push seguro (sem force/`--no-verify`), além de bloqueio claro sem remote/branch ou com arquivo sensível.
+- `.opencode/commands/commit-and-push.md` criado (comando `/commit-and-push` do OpenCode V2) com inspeção do Git, geração de mensagem Conventional Commits, validação via `bunx commitlint`, trailer `Co-authored-by: OpenCode Agent <opencode-agent@opencode.invalid>`, `git add -A`, commit com hooks ativos e push seguro (sem force/`--no-verify`), além de bloqueio claro sem remote/branch ou com arquivo sensível.
 - `.agents/skills/implement-me/SKILL.md` atualizada: toda spec termina com `/commit-and-push` e o relatório final inclui a seção **Commit e push**; guardrail adicionado.
 - Documentação atualizada em `.docs/RULES.md`, `.docs/AGENTS.md`, `.docs/DEVELOPMENT.md`, `.docs/QA.md`, `.docs/ARCHITECTURE.md` e `README.md`.
 - ADR criado em `.adrs/0003-commit-and-push.md`.

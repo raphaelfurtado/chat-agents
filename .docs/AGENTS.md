@@ -23,7 +23,7 @@ Guia de entrada para qualquer agente de código (ou pessoa) que for trabalhar ne
 4. **Qualidade:** toda mudança de código deve passar pelos passos de [QA.md](./QA.md). Use os comandos canônicos da raiz (`bun run codes:fix`, `bun run lint`, `bun run types:check`, `bun run build`, `bun run test`, `bun run test:e2e`) e não presuma scripts ou bibliotecas que não existem no `package.json`.
 5. **Padrões de código:** siga [DEVELOPMENT.md](./DEVELOPMENT.md), incluindo acessibilidade (A11y) e responsividade.
 6. **Skills do projeto:** para transformar uma ideia em spec use `feature-concept` (entrevista profunda) ou `create-spec` (a partir de um prompt direto, salvando em `./.specs/<spec-name>.md`); para revisar/melhorar uma spec existente use `refine-spec`. Para executar uma spec de ponta a ponta (contexto → `feature-concept` → plano em `./.plans/` → implementação → QA → ADR/relatório → `/commit-and-push`) use `implement-me <spec-name>`.
-7. **Commit e push:** ao final de cada spec executada, rode o comando `/commit-and-push` (definido em `.opencode/commands/commit-and-push.md`): ele analisa as mudanças pendentes, gera a mensagem em Conventional Commits com o trailer `Co-authored-by: opencode <noreply@opencode.ai>`, faz `git add`, commit (com hooks ativos) e push. Sem remote configurado, reporte o bloqueio sem commitar.
+7. **Commit e push:** ao final de cada spec executada, rode o comando `/commit-and-push` (definido em `.opencode/commands/commit-and-push.md`): ele analisa as mudanças pendentes, gera a mensagem em Conventional Commits com o trailer `Co-authored-by: OpenCode Agent <opencode-agent@opencode.invalid>`, faz `git add`, commit (com hooks ativos) e push. Sem remote configurado, reporte o bloqueio sem commitar.
 
 ## Ordem de leitura recomendada
 

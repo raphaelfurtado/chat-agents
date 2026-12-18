@@ -85,7 +85,7 @@ Use os comandos reais documentados em `.docs/QA.md` (ex.: `bun run lint`, `bun r
 Atualize a documentação de `.docs/` se comportamento, comandos, arquitetura ou design mudarem. Depois:
 
 1. Crie o ADR em `./.adrs/NNNN-<spec-name>.md` (numere a partir do maior existente; a pasta `.adrs/` já existe na raiz) usando [references/adr-template.md](references/adr-template.md) e imprima um resumo.
-2. **Ao final de toda spec, execute o comando `/commit-and-push`** (fluxo definido em `.opencode/commands/commit-and-push.md`): inspecione `git status` e os diffs, gere a mensagem em Conventional Commits com o trailer `Co-authored-by: opencode <noreply@opencode.ai>`, rode `git add -A`, crie o commit (com os hooks ativos) e faça `git push`. Se o comando não estiver disponível no ambiente, execute o mesmo procedimento manualmente. Se o push estiver bloqueado (ex.: sem remote ou branch sem upstream), registre o bloqueio no relatório sem usar `--no-verify` ou force.
+2. **Ao final de toda spec, execute o comando `/commit-and-push`** (fluxo definido em `.opencode/commands/commit-and-push.md`): inspecione `git status` e os diffs, gere a mensagem em Conventional Commits com o trailer `Co-authored-by: OpenCode Agent <opencode-agent@opencode.invalid>`, rode `git add -A`, crie o commit (com os hooks ativos) e faça `git push`. Se o comando não estiver disponível no ambiente, execute o mesmo procedimento manualmente. Se o push estiver bloqueado (ex.: sem remote ou branch sem upstream), registre o bloqueio no relatório sem usar `--no-verify` ou force.
 3. Imprima o relatório final com estas seções:
    - **ADRs e decisões arquiteturais** (caminho do ADR + resumo)
    - **Passos manuais de QA**

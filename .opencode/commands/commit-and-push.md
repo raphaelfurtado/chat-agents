@@ -11,7 +11,7 @@ Analise todas as mudanças pendentes neste repositório e crie um único commit 
 - Mensagem no padrão Conventional Commits validado pelo commitlint do repositório (`commitlint.config.mjs`): `tipo(escopo opcional): descrição` em pt-BR, curto e no imperativo. Tipos permitidos: `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test`.
 - Header com no máximo 100 caracteres e sem ponto final.
 - Sempre inclua o trailer de co-autoria no rodapé, separado do corpo por uma linha em branco:
-  `Co-authored-by: opencode <noreply@opencode.ai>`
+  `Co-authored-by: OpenCode Agent <opencode-agent@opencode.invalid>`
 - Não use `--no-verify`, `--force`, `--force-with-lease`, `--amend`, `git reset` nem qualquer comando que descarte ou reescreva mudanças. Os hooks `pre-commit` e `commit-msg` devem rodar.
 - Não crie commit vazio (`--allow-empty`). Não faça stage de segredos ou arquivos sensíveis não ignorados (ex.: `.env` real, `.pem`, credenciais).
 - Não altere arquivos além do que os hooks (lint-staged/oxfmt) fizerem; se os hooks modificarem arquivos, inclua as correções no mesmo commit.
@@ -33,7 +33,7 @@ Analise todas as mudanças pendentes neste repositório e crie um único commit 
 
      <corpo opcional>
 
-     Co-authored-by: opencode <noreply@opencode.ai>
+     Co-authored-by: OpenCode Agent <opencode-agent@opencode.invalid>
      ```
    - Se não houver mudanças pendentes:
      - Se `git status --short --branch` indicar commits locais à frente do upstream (ex.: `[ahead 1]`), pule o commit e vá para o push.
@@ -48,7 +48,7 @@ Analise todas as mudanças pendentes neste repositório e crie um único commit 
    - Crie o commit com `git commit -F <arquivo-de-mensagem>` (evita problemas de quebra de linha/aspas do shell). Remova o arquivo temporário depois.
    - Se o hook `pre-commit` falhar ou modificar arquivos: leia a saída, corrija o problema real (sem `--no-verify`), rode `git add -A` novamente se preciso e repita o commit.
    - Se o hook `commit-msg` rejeitar a mensagem: ajuste-a, valide com `bunx commitlint` e refaça o commit.
-   - Confira com `git show --stat --format=fuller HEAD` que o trailer `Co-authored-by: opencode <noreply@opencode.ai>` está no commit.
+   - Confira com `git show --stat --format=fuller HEAD` que o trailer `Co-authored-by: OpenCode Agent <opencode-agent@opencode.invalid>` está no commit.
 
 5. **Faça o push**
    - Verifique o upstream com `git rev-parse --abbrev-ref --symbolic-full-name @{u}`.

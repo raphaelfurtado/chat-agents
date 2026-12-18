@@ -15,7 +15,7 @@ O repositório já valida mensagens de commit com commitlint + Conventional Comm
    - inspecionar `git status`, diffs staged/unstaged, arquivos não rastreados, `git log` e remotes;
    - abortar sem commitar quando não houver remote configurado, quando o HEAD estiver destacado (sem branch) ou houver arquivo sensível não ignorado em stage;
    - gerar uma mensagem em **Conventional Commits** (`tipo(escopo opcional): descrição`) em pt-BR, com header/corpo até 100 colunas, validada previamente com `bunx commitlint --edit <arquivo>`;
-   - incluir o trailer `Co-authored-by: opencode <noreply@opencode.ai>` no rodapé, separado do corpo por linha em branco;
+   - incluir o trailer `Co-authored-by: OpenCode Agent <opencode-agent@opencode.invalid>` no rodapé, separado do corpo por linha em branco;
    - executar `git add -A`, commit com `git commit -F <arquivo>` (hooks `pre-commit` e `commit-msg` ativos, sem `--no-verify`) e `git push`; se a branch não tiver upstream, usar `origin` (ou o único remote) com `git push -u <remote> <branch>`;
    - não usar `--no-verify`, `--force`, `--force-with-lease`, `--amend`, `--allow-empty` nem reescrever histórico; em falha de hook, corrigir o problema real e tentar novamente;
    - sem mudanças pendentes, pular o commit e só fazer push se a branch estiver à frente do upstream; caso contrário, informar que não há nada a fazer.
@@ -28,7 +28,7 @@ O repositório já valida mensagens de commit com commitlint + Conventional Comm
 - **Usar `git commit -m` com o trailer inline:** descartado; `-F` com arquivo temporário fora do repositório evita problemas de quoting/quebra de linha (especialmente no PowerShell) e permite validar a mensagem com commitlint antes do commit.
 - **Usar `--no-verify` para evitar atrito com os hooks:** descartado; os hooks `pre-commit` (lint-staged) e `commit-msg` (commitlint) são a garantia de qualidade e devem rodar também nos commits gerados pelo comando.
 - **Push forçado ou automático para qualquer remote em caso de divergência:** descartado; o comando nunca reescreve histórico remoto e para em rejeições non-fast-forward.
-- **Identidade de co-autor diferente de `noreply@opencode.ai`:** não há um endereço oficial publicado pelo OpenCode; adotou-se `opencode <noreply@opencode.ai>` como convenção do repositório, documentada neste ADR e nos arquivos do comando.
+- **Identidade de co-autor `opencode <noreply@opencode.ai>`:** descartada porque o GitHub associava esse e-mail a uma conta pessoal desconhecida; adotou-se `OpenCode Agent <opencode-agent@opencode.invalid>`, usando o domínio reservado `.invalid` para evitar associação com contas do GitHub.
 
 ## Consequências
 

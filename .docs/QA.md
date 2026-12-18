@@ -79,9 +79,9 @@ Os scripts `infra:up` e `db:migrate` falham com mensagem clara se Docker/daemon 
   - `.lintstagedrc.json` roda `oxlint --fix` + `oxfmt` em arquivos JS/TS e `oxfmt` em JSON/CSS/Markdown/YAML/HTML.
   - `commitlint.config.mjs` estende `@commitlint/config-conventional`: mensagens devem seguir **Conventional Commits** (`tipo(escopo opcional): descrição`, ex.: `feat: adiciona validação de commits`). Tipos aceitos: `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test`.
   - Os hooks são instalados pelo script `prepare` (`lefthook install`) durante `bun install`. Para rodar manualmente: `bunx lefthook run pre-commit`; para validar uma mensagem: `bunx commitlint --edit <arquivo>` ou `echo "feat: algo" | bunx commitlint`.
-- **Comando `/commit-and-push`** (`.opencode/commands/commit-and-push.md`): ao final de cada spec, inspeciona `git status`/diffs, gera a mensagem em Conventional Commits, valida com `bunx commitlint`, faz `git add -A`, commit (com os hooks ativos, sem `--no-verify`) e `git push`. Inclui o trailer `Co-authored-by: opencode <noreply@opencode.ai>`. Requer remote configurado e branch ativa; caso contrário, para e reporta o bloqueio sem commitar. Mensagem manual de exemplo:
+- **Comando `/commit-and-push`** (`.opencode/commands/commit-and-push.md`): ao final de cada spec, inspeciona `git status`/diffs, gera a mensagem em Conventional Commits, valida com `bunx commitlint`, faz `git add -A`, commit (com os hooks ativos, sem `--no-verify`) e `git push`. Inclui o trailer `Co-authored-by: OpenCode Agent <opencode-agent@opencode.invalid>`. Requer remote configurado e branch ativa; caso contrário, para e reporta o bloqueio sem commitar. Mensagem manual de exemplo:
   ```text
   feat(infra): configura comando de commit e push
 
-  Co-authored-by: opencode <noreply@opencode.ai>
+  Co-authored-by: OpenCode Agent <opencode-agent@opencode.invalid>
   ```
