@@ -1,0 +1,36 @@
+{
+  "name": "api",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "tsc-watch --project tsconfig.build.json --onSuccess \"node dist/main.js\"",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/main.js",
+    "lint": "oxlint src test",
+    "format": "oxfmt src test",
+    "codes:fix": "oxlint --fix src test && oxfmt src test",
+    "types:check": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "vitest run --config vitest.e2e.config.mts"
+  },
+  "dependencies": {
+    "@nestjs/common": "12.7.2",
+    "@nestjs/core": "12.7.2",
+    "@nestjs/platform-express": "12.7.2",
+    "@supabase/supabase-js": "2.120.1",
+    "bcrypt": "6.0.0",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2"
+  },
+  "devDependencies": {
+    "@nestjs/testing": "12.7.2",
+    "@repo/typescript-config": "*",
+    "@types/bcrypt": "6.0.0",
+    "@types/node": "26.6.12",
+    "@types/supertest": "7.2.1",
+    "supertest": "7.3.2",
+    "tsc-watch": "7.2.1",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,159 +1,128 @@
-# Turborepo starter
+# chat-agents
 
-This Turborepo starter is maintained by the Turborepo core team.
+Monorepo da plataforma **chat-agents** (experts customizados e conectores). A base usa **Turborepo** com **Bun** como gerenciador de pacotes e runtime de scripts.
 
-## Using this example
+## Estrutura
 
-Run the following command:
-
-```sh
-npx create-turbo@latest
+```
+chat-agents/
+├─ apps/
+│  ├─ api/                  # API Nest.js (porta 3000)
+│  └─ app/                  # Cliente React + Vite (porta 5173)
+├─ packages/
+│  ├─ ui/                   # @repo/ui — componentes React compartilhados
+│  └─ typescript-config/    # @repo/typescript-config — configs TS estritas
+├─ infra/observability/     # configs mínimas da stack LGTM (Loki, Tempo, Mimir)
+├─ scripts/                 # scripts de infraestrutura (infra:up/down, db:migrate)
+├─ supabase/                # config.toml e migrações do Supabase local
+├─ docker-compose.yml       # stack LGTM (Grafana, Loki, Tempo, Mimir)
+├─ .docs/                   # documentação do projeto
+├─ .opencode/commands/      # comandos do OpenCode (commit-and-push)
+├─ .specs/ .plans/ .adrs/   # specs, planos e decisões arquiteturais
+└─ turbo.json               # tasks do monorepo
 ```
 
-## What's inside?
+## Requisitos
 
-This Turborepo includes the following packages/apps:
+- **Bun** `1.4.4`
+- **Node.js** `>=24`
+- **Docker Desktop** em execução (para a infra local: LGTM e Supabase)
+- **Supabase CLI** instalado como dependência de desenvolvimento (`bunx supabase`)
 
-### Apps and Packages
+## Setup
 
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `@next/eslint-plugin-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
-
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo build
+```bash
+bun install
+cp .env.example .env
+bunx playwright install chromium
 ```
 
-Without global `turbo`, use your package manager:
+No PowerShell, use `Copy-Item .env.example .env` no lugar de `cp`.
 
-```sh
-cd my-turborepo
-npx turbo build
-bun exec turbo build
-bun exec turbo build
+O `.env.example` documenta as variáveis de API, Supabase local e observabilidade. Preencha as chaves do Supabase com os valores exibidos por `bunx supabase status` após subir a infra. Variáveis `VITE_*` usadas pelo cliente devem ficar em `apps/app/.env` (o Vite carrega `.env` a partir da raiz do app).
+
+## Desenvolvimento
+
+```bash
+bun run dev                    # sobe api (3000) e app (5173)
+bun run dev --filter=api       # sobe apenas a API
+bun run dev --filter=app       # sobe apenas o app
 ```
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+- API: http://localhost:3000/ → `200` com `{"message":"Hello World"}`
+- App: http://localhost:5173/ → título `Hello World`
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+### Scripts da raiz
 
-```sh
-turbo build --filter=docs
+| Comando               | O que faz                                                              |
+| --------------------- | ---------------------------------------------------------------------- |
+| `bun run dev`         | Sobe `api` e `app` em modo desenvolvimento via Turborepo               |
+| `bun run build`       | Gera o build de apps/pacotes via Turborepo                             |
+| `bun run lint`        | Roda OXLint nos workspaces e nos scripts da raiz                       |
+| `bun run format`      | Formata o monorepo com OXFmt                                           |
+| `bun run codes:fix`   | Aplica correções do OXLint (`--fix`) e formatação do OXFmt             |
+| `bun run types:check` | Checa tipos em todos os workspaces e nos scripts da raiz               |
+| `bun run test`        | Roda testes Vitest (unitários/integração) nos workspaces               |
+| `bun run test:e2e`    | Roda E2E: Supertest da API e Playwright do app                         |
+| `bun run infra:up`    | Sobe a stack LGTM (`docker compose up -d`) e o Supabase local          |
+| `bun run infra:down`  | Derruba a stack LGTM (`docker compose down`) e o Supabase local        |
+| `bun run db:migrate`  | Aplica migrações pendentes no banco local do Supabase (`migration up`) |
+
+Também é possível rodar por workspace, por exemplo `bun run --cwd apps/api test` ou `bunx turbo run lint --filter=app`.
+
+## Infraestrutura local
+
+```bash
+bun run infra:up
+bun run db:migrate
+bun run infra:down
 ```
 
-Without global `turbo`:
+- **Stack LGTM** (`docker-compose.yml`):
+  - Grafana: http://localhost:3002 (`admin` / `admin`)
+  - Loki: http://localhost:3100
+  - Tempo: http://localhost:3200 (OTLP em `4317`/`4318`)
+  - Mimir: http://localhost:9009
+- **Supabase local** (`supabase/config.toml`, gerenciado pela CLI):
+  - API: http://127.0.0.1:54321
+  - Banco: `postgresql://postgres:postgres@127.0.0.1:54322/postgres`
+  - Studio: http://127.0.0.1:54323
 
-```sh
-npx turbo build --filter=docs
-bun exec turbo build --filter=docs
-bun exec turbo build --filter=docs
+As configurações mínimas dos serviços LGTM ficam em `infra/observability/`. As migrações ficam em `supabase/migrations/`.
+
+## Testes
+
+- **API:** Vitest para unitários/integração e Supertest para E2E (`apps/api/src/**/*.spec.ts` e `apps/api/test/*.e2e-spec.ts`).
+- **App:** Vitest + Testing Library para componentes (`apps/app/src/**/*.test.tsx`) e Playwright para smoke E2E (`apps/app/e2e/`).
+- O E2E do app sobe o Vite automaticamente via `webServer` do Playwright na porta `5173`.
+
+```bash
+bunx playwright install chromium
+bun run test
+bun run test:e2e
 ```
 
-### Develop
+## Qualidade
 
-To develop all apps and packages, run the following command:
+- **OXLint** (`.oxlintrc.json` e configs por workspace) e **OXFmt** (`.oxfmtrc.json`).
+- **TypeScript estrito** compartilhado em `packages/typescript-config` (`strict`, `noUncheckedIndexedAccess`).
+- **Lefthook + lint-staged** (`lefthook.yml`, `.lintstagedrc.json`): o hook `pre-commit` roda OXLint `--fix` e OXFmt nos arquivos em stage.
+- **commitlint + Conventional Commits** (`commitlint.config.mjs`, `@commitlint/config-conventional`): o hook `commit-msg` valida a mensagem de commit no padrão `tipo(escopo opcional): descrição` (ex.: `feat: adiciona validação de commits`, `fix(api): corrige rota`).
+- **Comando `/commit-and-push`** (`.opencode/commands/commit-and-push.md`): usado ao final de cada spec, analisa as mudanças pendentes, gera a mensagem em Conventional Commits, faz `git add`, commit (com os hooks ativos) e `git push`. O commit inclui o trailer `Co-authored-by: opencode <noreply@opencode.ai>`.
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+## Commits e push
 
-```sh
-cd my-turborepo
-turbo dev
-```
+- Mensagens seguem **Conventional Commits** e são validadas no hook `commit-msg`.
+- Ao final de cada spec (ou quando quiser commitar tudo e enviar), rode `/commit-and-push` no OpenCode: o comando inspeciona `git status`/diffs, gera a mensagem, valida no commitlint, faz `git add -A`, cria o commit e executa o push.
+- Todo commit criado pelo comando inclui o trailer `Co-authored-by: opencode <noreply@opencode.ai>`.
+- Requer um remote configurado (`git remote -v`) e uma branch ativa; sem remote ou fora de branch, o comando aborta sem commitar. Não usa `--no-verify` nem force push.
 
-Without global `turbo`, use your package manager:
+## Documentação
 
-```sh
-cd my-turborepo
-npx turbo dev
-bun exec turbo dev
-bun exec turbo dev
-```
-
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo dev --filter=web
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo dev --filter=web
-bun exec turbo dev --filter=web
-bun exec turbo dev --filter=web
-```
-
-### Remote Caching
-
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo login
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo login
-bun exec turbo login
-bun exec turbo login
-```
-
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo link
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo link
-bun exec turbo link
-bun exec turbo link
-```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+- [Arquitetura](./.docs/ARCHITECTURE.md)
+- [Regras de desenvolvimento](./.docs/DEVELOPMENT.md)
+- [QA](./.docs/QA.md)
+- [Design](./.docs/DESIGN.md) e [Design System](./.docs/DESIGN_SYSTEM.md)
+- [Negócio](./.docs/BUSINESS.md)
+- [Regras de processo](./.docs/RULES.md)
+- [Guia para agentes](./.docs/AGENTS.md)

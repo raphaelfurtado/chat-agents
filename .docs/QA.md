@@ -1,0 +1,87 @@
+# QA
+
+Checklist de qualidade obrigatório para qualquer mudança de código. Use os comandos **reais** do repositório (gerenciador: Bun).
+
+## Comandos disponíveis (raiz)
+
+| Comando               | O que faz                                                                               |
+| --------------------- | --------------------------------------------------------------------------------------- |
+| `bun run lint`        | Roda OXLint em todos os workspaces via Turborepo e nos scripts da raiz                  |
+| `bun run format`      | Formata o monorepo com OXFmt                                                            |
+| `bun run codes:fix`   | Aplica OXLint `--fix` e OXFmt em todo o monorepo                                        |
+| `bun run types:check` | Checa tipos em todos os workspaces via Turborepo e nos scripts da raiz (`tsc --noEmit`) |
+| `bun run build`       | Build de todos os apps/pacotes via Turborepo                                            |
+| `bun run dev`         | Sobe `api` (3000) e `app` (5173) em modo desenvolvimento                                |
+| `bun run test`        | Executa testes Vitest (unitários/integração) em `apps/api` e `apps/app`                 |
+| `bun run test:e2e`    | Executa E2E: Supertest da API e Playwright do app                                       |
+| `bun run infra:up`    | Sobe a stack LGTM (`docker compose up -d`) e o Supabase local (`supabase start`)        |
+| `bun run infra:down`  | Derruba a stack LGTM (`docker compose down`) e o Supabase local (`supabase stop`)       |
+| `bun run db:migrate`  | Aplica migrações pendentes no banco local do Supabase (`supabase migration up --local`) |
+
+### Rodar por workspace
+
+```bash
+bunx turbo run lint --filter=api
+bunx turbo run types:check --filter=app
+bunx turbo run build --filter=app
+bun run --cwd apps/api test
+bun run --cwd apps/api test:e2e
+bun run --cwd apps/app test
+bun run --cwd apps/app test:e2e
+```
+
+Scripts disponíveis em `apps/api` e `apps/app`: `dev`, `build`, `lint`, `format`, `codes:fix`, `types:check`, `test`, `test:e2e` (além de `start`/`preview`).
+
+## Checklist por mudança
+
+1. `bun run codes:fix` — aplica correções e formatação; ao rodar de novo, encerra com saída 0 sem alterações pendentes.
+2. `bun run lint` — sem erros (e sem warnings, meta do repositório).
+3. `bun run types:check` — sem erros de tipo.
+4. `bun run build` — build bem-sucedido.
+5. `bun run test` — todos os testes Vitest passando.
+6. `bun run test:e2e` — E2E da API e do app passando (requer browsers do Playwright instalados: `bunx playwright install chromium`).
+7. Ao final de uma spec, `/commit-and-push` — analisa o `git status`, gera a mensagem em Conventional Commits com co-autoria do OpenCode, faz `git add`, commit (hooks ativos) e push.
+
+## Testes
+
+- **API** (`apps/api`):
+  - Vitest: `src/**/*.spec.ts` (unitário do controller, integração `GET /` com Supertest, dependências).
+  - E2E: `test/**/*.e2e-spec.ts` com Vitest + Supertest (`bun run --cwd apps/api test:e2e`).
+- **App** (`apps/app`):
+  - Vitest + Testing Library + jsdom: `src/**/*.{test,spec}.{ts,tsx}` (título da página e importação de `@repo/ui`).
+  - Playwright: `e2e/**/*.spec.ts`; o `webServer` do Playwright sobe o Vite em `http://localhost:5173` automaticamente (`bun run --cwd apps/app test:e2e`).
+
+## Infraestrutura local
+
+Requer Docker Desktop em execução e Supabase CLI disponível via `bunx supabase` (dependência de desenvolvimento na raiz).
+
+```bash
+docker compose config --quiet     # valida o compose
+bun run infra:up
+bunx supabase status              # confere API/DB/Studio locais
+bun run db:migrate
+bun run infra:down
+docker ps                         # não deve restar containers da stack
+
+# smoke LGTM (com a stack no ar)
+curl http://localhost:3002/api/health   # Grafana
+curl http://localhost:3100/ready        # Loki
+curl http://localhost:3200/ready        # Tempo
+curl http://localhost:9009/ready        # Mimir
+```
+
+Os scripts `infra:up` e `db:migrate` falham com mensagem clara se Docker/daemon ou Supabase CLI não estiverem disponíveis. `infra:up`/`infra:down` exibem avisos e continuam quando apenas um dos serviços está indisponível no `infra:down`.
+
+## Hooks de Git
+
+- **Hooks de Git**:
+  - `lefthook.yml` define `pre-commit` executando `bunx lint-staged` e `commit-msg` executando `bunx commitlint --edit {1}`.
+  - `.lintstagedrc.json` roda `oxlint --fix` + `oxfmt` em arquivos JS/TS e `oxfmt` em JSON/CSS/Markdown/YAML/HTML.
+  - `commitlint.config.mjs` estende `@commitlint/config-conventional`: mensagens devem seguir **Conventional Commits** (`tipo(escopo opcional): descrição`, ex.: `feat: adiciona validação de commits`). Tipos aceitos: `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test`.
+  - Os hooks são instalados pelo script `prepare` (`lefthook install`) durante `bun install`. Para rodar manualmente: `bunx lefthook run pre-commit`; para validar uma mensagem: `bunx commitlint --edit <arquivo>` ou `echo "feat: algo" | bunx commitlint`.
+- **Comando `/commit-and-push`** (`.opencode/commands/commit-and-push.md`): ao final de cada spec, inspeciona `git status`/diffs, gera a mensagem em Conventional Commits, valida com `bunx commitlint`, faz `git add -A`, commit (com os hooks ativos, sem `--no-verify`) e `git push`. Inclui o trailer `Co-authored-by: opencode <noreply@opencode.ai>`. Requer remote configurado e branch ativa; caso contrário, para e reporta o bloqueio sem commitar. Mensagem manual de exemplo:
+  ```text
+  feat(infra): configura comando de commit e push
+
+  Co-authored-by: opencode <noreply@opencode.ai>
+  ```
