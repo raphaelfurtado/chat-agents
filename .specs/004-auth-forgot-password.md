@@ -75,6 +75,10 @@ Pessoas que esqueceram a senha ficam sem acesso à plataforma. Esta fatia permit
   - **Motivo:** não usa sessão.
   - **Impacto se mudar:** nenhum.
 
+- **Premissas da auditoria (orquestração 2026-12-18):**
+  - Para não revelar a existência do e-mail pelo tempo de resposta, o envio do e-mail de reset não é aguardado pela resposta (falha logada); a resposta `202` sai após o mesmo caminho de validação nos dois casos.
+  - Roda em paralelo com a `002`: as duas geram migração Drizzle; o orquestrador regenera a migração na integração se o journal conflitar.
+
 ## Pontos em aberto
 
 - [ ] Nenhum bloqueante.

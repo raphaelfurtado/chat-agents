@@ -84,6 +84,10 @@ Pessoas que já confirmaram a conta precisam voltar à plataforma. A sessão ún
   - **Motivo:** indisponibilidade do provedor de e-mail (Mailtrap/Resend, via `EmailService`) não deve impedir acesso.
   - **Impacto se mudar:** sign-in falharia junto com o provedor de e-mail.
 
+- **Premissas da auditoria (orquestração 2026-12-18):**
+  - O link "Forgot password?" aponta para `/auth/forgot-password` (entregue pela `004`, já integrada quando esta spec rodar).
+  - CA-06/CA-07 no Playwright com a API interceptada por `page.route`; regras de sessão cobertas por Supertest.
+
 ## Pontos em aberto
 
 - [ ] Nenhum bloqueante.

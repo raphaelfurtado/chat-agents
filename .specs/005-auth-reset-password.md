@@ -73,6 +73,10 @@ Fecha o fluxo de recuperação de acesso: sem esta fatia, o link enviado pela `0
   - **Motivo:** a troca já é válida; e-mail é notificação.
   - **Impacto se mudar:** exigiria transação com o provedor de e-mail.
 
+- **Premissas da auditoria (orquestração 2026-12-18):**
+  - Reutiliza o repositório de sessões (`002`/`003`) para revogar sessões e o repositório de tokens de reset da `004`.
+  - CA-06 no Playwright com a API interceptada por `page.route`; regras de token/senha/sessão cobertas por Supertest.
+
 ## Pontos em aberto
 
 - [ ] Nenhum bloqueante.

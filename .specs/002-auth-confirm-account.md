@@ -87,6 +87,11 @@ Sem confirmação a pessoa cadastrada não consegue entrar na plataforma. Esta f
   - **Motivo:** área privada definida em `/app/*`.
   - **Impacto se mudar:** ajustar redirecionamentos de `002`, `003`.
 
+- **Premissas da auditoria (orquestração 2026-12-18):**
+  - Cookie same-origin via proxy do Vite (`/api` → API); sem CORS com credenciais. `Secure` quando `NODE_ENV=production`.
+  - CA-04 no Playwright com a API interceptada por `page.route` (padrão do `e2e/sign-up.spec.ts`); o fluxo real com banco é coberto pelos testes Supertest.
+  - O guard e o repositório de sessões ficam reutilizáveis (exportados pelo módulo `auth`) para a `003` e a `005`.
+
 ## Pontos em aberto
 
 - [ ] Nenhum bloqueante.
