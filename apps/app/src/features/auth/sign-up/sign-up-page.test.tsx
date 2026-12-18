@@ -1,5 +1,6 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from "vitest";
+import { mockApi } from "@/test/mock-api";
 import { renderRoute } from "@/test/render-route";
 
 const API_GENERIC_MESSAGE =
@@ -33,7 +34,7 @@ describe("Sign-up page", () => {
   let fetchMock: MockInstance<typeof fetch>;
 
   beforeEach(() => {
-    fetchMock = vi.spyOn(globalThis, "fetch");
+    fetchMock = mockApi();
   });
 
   afterEach(() => {
@@ -49,6 +50,13 @@ describe("Sign-up page", () => {
     expect(screen.getByLabelText("Email")).toHaveAttribute("type", "email");
     expect(screen.getByLabelText("Password")).toHaveAttribute("type", "password");
     expect(screen.getByLabelText("Confirm password")).toHaveAttribute("type", "password");
+  });
+
+  it("links to the sign-in page", async () => {
+    renderRoute("/auth/sign-up");
+
+    await screen.findByRole("heading", { level: 1, name: "Create your account" });
+    expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/auth/sign-in");
   });
 
   it("blocks submission when the passwords do not match", async () => {

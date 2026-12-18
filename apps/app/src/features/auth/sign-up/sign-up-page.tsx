@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Link } from "react-router";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { fieldErrorsFrom, postJson } from "@/lib/api-client";
 import { FormField } from "./form-field";
 import {
@@ -131,6 +132,16 @@ export function SignUpPage() {
           {signUp.isPending ? "Creating account…" : "Create account"}
         </Button>
       </form>
+
+      <p className="mt-6 text-sm text-muted-foreground">
+        Already have an account?{" "}
+        <Link
+          to="/auth/sign-in"
+          className={buttonVariants({ variant: "link", className: "h-auto px-0" })}
+        >
+          Sign in
+        </Link>
+      </p>
     </>
   );
 }

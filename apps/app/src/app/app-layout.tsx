@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Navigate, Outlet } from "react-router";
 import { Button } from "@/components/ui/button";
 import { isUnauthorized, sessionQuery } from "@/features/auth/session/session";
+import { SignOutButton } from "@/features/auth/session/sign-out-button";
 
 /** Private area shell: every /app/* page renders only with a valid session. */
 export function AppLayout() {
@@ -36,13 +37,16 @@ export function AppLayout() {
   return (
     <div className="min-h-screen">
       <header className="border-b border-border bg-linear-to-r from-mint-cream to-alice-blue">
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-6 sm:px-10">
+        <div className="mx-auto flex min-h-14 max-w-5xl items-center justify-between gap-4 px-6 py-2 sm:px-10">
           <span translate="no" className="text-lg font-semibold tracking-tight">
             chat-agents
           </span>
-          <span className="min-w-0 truncate text-sm text-muted-foreground">
-            {session.data.email}
-          </span>
+          <div className="flex min-w-0 flex-wrap items-center justify-end gap-x-3 gap-y-1">
+            <span className="min-w-0 max-w-[45vw] truncate text-sm text-muted-foreground sm:max-w-xs">
+              {session.data.email}
+            </span>
+            <SignOutButton />
+          </div>
         </div>
       </header>
       <main id="main" className="mx-auto max-w-5xl px-6 py-10 sm:px-10 sm:py-14">

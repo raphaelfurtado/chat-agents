@@ -4,6 +4,13 @@ const NEUTRAL_RESPONSE = {
   message: "If an account exists for this email, you will receive a password reset link shortly.",
 };
 
+// Signed out: the auth layout checks the session and must not send the visitor to /app.
+test.beforeEach(async ({ page }) => {
+  await page.route("**/api/v1/auth/session", (route) =>
+    route.fulfill({ status: 401, json: { statusCode: 401, message: "Unauthorized" } }),
+  );
+});
+
 test("requesting a reset link shows the neutral message", async ({ page }) => {
   let requestBody: unknown;
   await page.route("**/api/v1/auth/forgot-password", async (route) => {

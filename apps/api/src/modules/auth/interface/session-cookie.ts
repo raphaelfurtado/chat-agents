@@ -2,12 +2,11 @@ import { SESSION_TTL_MS } from "../domain/session-token";
 
 export const SESSION_COOKIE_NAME = "session";
 
-/** httpOnly, SameSite=Lax cookie for the opaque session token; Secure in production. */
-export function serializeSessionCookie(token: string, expiresAt: Date): string {
+function serialize(value: string, maxAgeSeconds: number, expiresAt: Date): string {
   const attributes = [
-    `${SESSION_COOKIE_NAME}=${token}`,
+    `${SESSION_COOKIE_NAME}=${value}`,
     "Path=/",
-    `Max-Age=${Math.floor(SESSION_TTL_MS / 1000)}`,
+    `Max-Age=${maxAgeSeconds}`,
     `Expires=${expiresAt.toUTCString()}`,
     "HttpOnly",
     "SameSite=Lax",
@@ -18,6 +17,16 @@ export function serializeSessionCookie(token: string, expiresAt: Date): string {
   }
 
   return attributes.join("; ");
+}
+
+/** httpOnly, SameSite=Lax cookie for the opaque session token; Secure in production. */
+export function serializeSessionCookie(token: string, expiresAt: Date): string {
+  return serialize(token, Math.floor(SESSION_TTL_MS / 1000), expiresAt);
+}
+
+/** Expires the session cookie in the browser (sign-out), with the same attributes it was set. */
+export function clearSessionCookie(): string {
+  return serialize("", 0, new Date(0));
 }
 
 /** Reads the session token from a `Cookie` request header. */
