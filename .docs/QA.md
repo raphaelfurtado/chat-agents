@@ -46,11 +46,11 @@ Scripts disponíveis em `apps/api` e `apps/app`: `dev`, `build`, `lint`, `format
 ## Testes
 
 - **API** (`apps/api`):
-  - Vitest: `src/**/*.spec.ts` (integração `GET /api/v1/health` e `POST /api/v1/auth/sign-up` com Supertest + PGlite, `EmailService` com SDKs simulados, dependências).
+  - Vitest: `src/**/*.spec.ts` (integração `GET /api/v1/health` e `POST /api/v1/auth/sign-up` e `POST /api/v1/auth/forgot-password` com Supertest + PGlite, repositório de tokens de reset, `EmailService` com SDKs simulados, dependências).
   - E2E: `test/**/*.e2e-spec.ts` com Vitest + Supertest (`bun run --cwd apps/api test:e2e`).
 - **App** (`apps/app`):
-  - Vitest + Testing Library + jsdom: `src/**/*.{test,spec}.{ts,tsx}` (rotas, página `/auth/sign-up` com `fetch` simulado e importação de `@repo/ui`).
-  - Playwright: `e2e/**/*.spec.ts` (fluxo de sign-up com a API interceptada por `page.route`); o `webServer` do Playwright sobe o Vite em `http://localhost:5173` automaticamente (`bun run --cwd apps/app test:e2e`).
+  - Vitest + Testing Library + jsdom: `src/**/*.{test,spec}.{ts,tsx}` (rotas, páginas `/auth/sign-up` e `/auth/forgot-password` com `fetch` simulado e importação de `@repo/ui`).
+  - Playwright: `e2e/**/*.spec.ts` (fluxos de sign-up e forgot-password com a API interceptada por `page.route`); o `webServer` do Playwright sobe o Vite em `http://localhost:5173` automaticamente (`bun run --cwd apps/app test:e2e`).
 
 ## Infraestrutura local
 
