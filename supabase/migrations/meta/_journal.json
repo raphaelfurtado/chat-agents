@@ -15,6 +15,13 @@
       "when": 1797616394951,
       "tag": "20261218175314_create_password_reset_tokens",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797617161661,
+      "tag": "20261218180601_create_sessions",
+      "breakpoints": true
     }
   ]
 }

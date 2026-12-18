@@ -33,7 +33,7 @@ apps/api/src/
 | Interface      | Endpoints HTTP, requests e handlers                                                     |
 | Shared         | Arquivos e lógicas compartilhadas em `src/modules/shared`                               |
 
-Estado atual: `apps/api` tem os módulos `health` e `auth` (este já com as quatro camadas: `domain/`, `application/`, `infrastructure/`, `interface/`) e o `shared` (`DatabaseService`, `EmailService`, `ZodValidationPipe`, `SupabaseService`). Ver [ARCHITECTURE.md](./ARCHITECTURE.md).
+Estado atual: `apps/api` tem os módulos `health` e `auth` (sign-up, confirmação de conta e sessão; `SessionGuard` + `@CurrentSession()` protegem endpoints autenticados; quatro camadas: `domain/`, `application/`, `infrastructure/`, `interface/`) e o `shared` (`DatabaseService`, `EmailService`, `ZodValidationPipe`, `SupabaseService`). Ver [ARCHITECTURE.md](./ARCHITECTURE.md).
 
 Regras para módulos da API:
 
