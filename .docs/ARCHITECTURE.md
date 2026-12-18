@@ -16,7 +16,7 @@ chat-agents/
 │  │  │  ├─ app.module.ts
 │  │  │  └─ modules/
 │  │  │     ├─ health/           # GET /api/v1/health → {"status":"ok"}
-│  │  │     ├─ auth/             # sign-up, confirmação de conta, sessão (SessionGuard) e forgot-password
+│  │  │     ├─ auth/             # sign-up, confirmação de conta, sign-in/sign-out, sessão única (SessionGuard) e forgot-password
 │  │  │     └─ shared/           # DatabaseService (Drizzle), EmailService, ZodValidationPipe, SupabaseService
 │  │  ├─ drizzle.config.ts       # gera migrações em ../../supabase/migrations
 │  │  └─ test/                   # E2E com Supertest (Vitest) e support/test-database.ts (PGlite)
@@ -24,7 +24,7 @@ chat-agents/
 │     ├─ src/
 │     │  ├─ main.tsx             # QueryClientProvider + RouterProvider
 │     │  ├─ app/routes.tsx       # / → /app, /auth/*, /app/* (AppLayout com sessão), 404
-│     │  ├─ features/auth/       # AuthLayout, /auth/sign-up, /auth/confirm-account, /auth/forgot-password e sessão
+│     │  ├─ features/auth/       # AuthLayout, /auth/sign-in, /auth/sign-up, /auth/confirm-account, /auth/forgot-password, sessão e sign-out
 │     │  ├─ index.css            # Tailwind v4 + tokens pastel + @font-face
 │     │  ├─ components/ui/       # base shadcn/ui (Button, Input, Label)
 │     │  ├─ lib/                 # cn (utils.ts) e cliente HTTP (api-client.ts)
@@ -79,8 +79,8 @@ chat-agents/
 
 ### Workspaces
 
-- `apps/api` (`api`): API Nest.js na porta 3000. Todos os endpoints ficam sob `/api/v1` (`configureApp()` em `src/app.setup.ts`, usado pelo `main.ts` e pelos testes); `GET /api/v1/health` responde `{"status":"ok"}`. Módulos: `health`, `auth` (`POST /api/v1/auth/sign-up`, `POST /api/v1/auth/confirm-account`, `GET /api/v1/auth/session`, `POST /api/v1/auth/forgot-password`; exporta `SessionGuard` e `SessionRepository`) e `shared` (`DatabaseService`, `EmailService`, `ZodValidationPipe` e `SupabaseService`). Scripts: `dev` (`tsc-watch` + `node --env-file-if-exists=../../.env dist/main.js`), `build` (`tsc -p tsconfig.build.json`), `start` (também carrega o `.env` da raiz), `lint`, `format`, `codes:fix`, `types:check`, `test` (Vitest), `test:e2e` (Vitest + Supertest) e `db:generate` (`drizzle-kit generate`).
-- `apps/app` (`app`): SPA React + Vite na porta 5173, com `react-router` (`src/app/routes.tsx`): `/` redireciona para `/app`, páginas públicas em `/auth/*` (`sign-up`, `confirm-account`, `forgot-password`), área privada em `/app/*` protegida pelo `AppLayout` (consulta `GET /api/v1/auth/session`; sem sessão → `/auth/sign-in`), 404 para o resto. A sessão é um cookie `httpOnly` same-origin graças ao proxy. Chamadas à API usam caminhos relativos (`/api/v1/...`), e o Vite faz proxy de `/api` para `API_URL` (lido do `.env` da raiz, padrão `http://localhost:3000`). Tailwind v4 configurado via `@tailwindcss/vite`, tokens pastel e base shadcn/ui em `src/index.css`, `src/lib/utils.ts` e `src/components/ui/` (`button.tsx`, `input.tsx`, `label.tsx`); fontes Geist declaradas via `@font-face`. Scripts: `dev`, `build`, `preview`, `lint`, `format`, `codes:fix`, `types:check`, `test` (Vitest + Testing Library) e `test:e2e` (Playwright).
+- `apps/api` (`api`): API Nest.js na porta 3000. Todos os endpoints ficam sob `/api/v1` (`configureApp()` em `src/app.setup.ts`, usado pelo `main.ts` e pelos testes); `GET /api/v1/health` responde `{"status":"ok"}`. Módulos: `health`, `auth` (`POST /api/v1/auth/sign-up`, `POST /api/v1/auth/confirm-account`, `GET /api/v1/auth/session`, `POST /api/v1/auth/sign-in`, `POST /api/v1/auth/sign-out`, `POST /api/v1/auth/forgot-password`; sessão única por pessoa: criar sessão revoga as anteriores; exporta `SessionGuard` e `SessionRepository` com `findActive`, `start`, `revoke` e `revokeAllForUser`) e `shared` (`DatabaseService`, `EmailService`, `ZodValidationPipe` e `SupabaseService`). Scripts: `dev` (`tsc-watch` + `node --env-file-if-exists=../../.env dist/main.js`), `build` (`tsc -p tsconfig.build.json`), `start` (também carrega o `.env` da raiz), `lint`, `format`, `codes:fix`, `types:check`, `test` (Vitest), `test:e2e` (Vitest + Supertest) e `db:generate` (`drizzle-kit generate`).
+- `apps/app` (`app`): SPA React + Vite na porta 5173, com `react-router` (`src/app/routes.tsx`): `/` redireciona para `/app`, páginas públicas em `/auth/*` (`sign-in`, `sign-up`, `confirm-account`, `forgot-password`; o `AuthLayout` manda quem já tem sessão para `/app`, exceto nos caminhos de `SESSION_REDIRECT_EXEMPT_PATHS`: `/auth/confirm-account` e `/auth/reset-password`), área privada em `/app/*` protegida pelo `AppLayout` (consulta `GET /api/v1/auth/session`; sem sessão → `/auth/sign-in`; botão "Sign out" no cabeçalho), 404 para o resto. A sessão é um cookie `httpOnly` same-origin graças ao proxy. Chamadas à API usam caminhos relativos (`/api/v1/...`), e o Vite faz proxy de `/api` para `API_URL` (lido do `.env` da raiz, padrão `http://localhost:3000`). Tailwind v4 configurado via `@tailwindcss/vite`, tokens pastel e base shadcn/ui em `src/index.css`, `src/lib/utils.ts` e `src/components/ui/` (`button.tsx`, `input.tsx`, `label.tsx`); fontes Geist declaradas via `@font-face`. Scripts: `dev`, `build`, `preview`, `lint`, `format`, `codes:fix`, `types:check`, `test` (Vitest + Testing Library) e `test:e2e` (Playwright).
 - `packages/ui` (`@repo/ui`): componentes React compartilhados, exportados via `./*` → `./src/*.tsx` (ex.: `@repo/ui/button`). Hoje contém `Button` (exige `appName`), `Card` e `Code` como stubs iniciais.
 - `packages/typescript-config` (`@repo/typescript-config`): `base.json`, `nest.json`, `react-vite.json` e `react-library.json`.
 
@@ -124,7 +124,7 @@ chat-agents/
 
 ### Decisões arquiteturais
 
-Registradas em [`./.adrs/`](../.adrs/): fundação em [`0001-fundacao.md`](../.adrs/0001-fundacao.md); convenções de API, dados, e-mail e rotas do app em [`0004-auth-sign-up.md`](../.adrs/0004-auth-sign-up.md); sessão, confirmação de conta e área privada em [`0005-002-auth-confirm-account.md`](../.adrs/0005-002-auth-confirm-account.md); tokens de reset de senha em [`0007-004-auth-forgot-password.md`](../.adrs/0007-004-auth-forgot-password.md).
+Registradas em [`./.adrs/`](../.adrs/): fundação em [`0001-fundacao.md`](../.adrs/0001-fundacao.md); convenções de API, dados, e-mail e rotas do app em [`0004-auth-sign-up.md`](../.adrs/0004-auth-sign-up.md); sessão, confirmação de conta e área privada em [`0005-002-auth-confirm-account.md`](../.adrs/0005-002-auth-confirm-account.md); tokens de reset de senha em [`0007-004-auth-forgot-password.md`](../.adrs/0007-004-auth-forgot-password.md); sign-in, sessão única e sign-out em [`0006-003-auth-sign-in.md`](../.adrs/0006-003-auth-sign-in.md).
 
 ## Direção planejada
 

@@ -2,6 +2,7 @@ import { Navigate, type RouteObject } from "react-router";
 import { AuthLayout } from "@/features/auth/auth-layout";
 import { ConfirmAccountPage } from "@/features/auth/confirm-account/confirm-account-page";
 import { ForgotPasswordPage } from "@/features/auth/forgot-password/forgot-password-page";
+import { SignInPage } from "@/features/auth/sign-in/sign-in-page";
 import { SignUpPage } from "@/features/auth/sign-up/sign-up-page";
 import { HomePage } from "@/features/home/home-page";
 import { AppLayout } from "./app-layout";
@@ -9,7 +10,8 @@ import { NotFoundPage, PrivateNotFoundPage } from "./not-found-page";
 
 /**
  * Public pages live under /auth/*; private pages live under /app/*, behind the
- * session check in AppLayout (no session → /auth/sign-in). The root opens the home.
+ * session check in AppLayout (no session → /auth/sign-in). Signed-in people opening /auth/*
+ * go to /app (see AuthLayout). The root opens the home.
  */
 export const routes: RouteObject[] = [
   { path: "/", element: <Navigate to="/app" replace /> },
@@ -18,6 +20,7 @@ export const routes: RouteObject[] = [
     element: <AuthLayout />,
     children: [
       { index: true, element: <Navigate to="/auth/sign-up" replace /> },
+      { path: "sign-in", element: <SignInPage /> },
       { path: "sign-up", element: <SignUpPage /> },
       { path: "confirm-account", element: <ConfirmAccountPage /> },
       { path: "forgot-password", element: <ForgotPasswordPage /> },

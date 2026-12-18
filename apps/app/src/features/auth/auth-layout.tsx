@@ -1,4 +1,6 @@
-import { Outlet } from "react-router";
+import { useQuery } from "@tanstack/react-query";
+import { Navigate, Outlet, useLocation } from "react-router";
+import { isSessionRedirectExempt, sessionQuery } from "./session/session";
 
 const EXPERTS = [
   { role: "CEO", name: "CEO expert", focus: "Strategy and the full picture of your business" },
@@ -14,7 +16,20 @@ function Wordmark() {
   );
 }
 
+/**
+ * Public auth pages. A signed-in person is sent to /app, except on the token pages listed in
+ * SESSION_REDIRECT_EXEMPT_PATHS. The check never blocks rendering: signed-out visitors (the
+ * common case) see the page right away.
+ */
 export function AuthLayout() {
+  const { pathname } = useLocation();
+  const exempt = isSessionRedirectExempt(pathname);
+  const session = useQuery({ ...sessionQuery, enabled: !exempt });
+
+  if (!exempt && session.isSuccess) {
+    return <Navigate to="/app" replace />;
+  }
+
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       <aside className="hidden bg-linear-to-br from-mint-cream to-alice-blue px-12 py-10 lg:flex lg:flex-col">

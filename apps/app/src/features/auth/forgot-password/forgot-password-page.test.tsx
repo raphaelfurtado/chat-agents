@@ -1,5 +1,6 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from "vitest";
+import { mockApi } from "@/test/mock-api";
 import { renderRoute } from "@/test/render-route";
 
 const API_NEUTRAL_MESSAGE =
@@ -26,7 +27,7 @@ describe("Forgot password page", () => {
   let fetchMock: MockInstance<typeof fetch>;
 
   beforeEach(() => {
-    fetchMock = vi.spyOn(globalThis, "fetch");
+    fetchMock = mockApi();
   });
 
   afterEach(() => {

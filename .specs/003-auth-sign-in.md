@@ -87,6 +87,12 @@ Pessoas que já confirmaram a conta precisam voltar à plataforma. A sessão ún
 - **Premissas da auditoria (orquestração 2026-12-18):**
   - O link "Forgot password?" aponta para `/auth/forgot-password` (entregue pela `004`, já integrada quando esta spec rodar).
   - CA-06/CA-07 no Playwright com a API interceptada por `page.route`; regras de sessão cobertas por Supertest.
+- **Premissas da implementação (subagent, sem consulta ao usuário):**
+  - `403` usa a mensagem "Confirm your email address before signing in. Check your inbox for the confirmation link."; a senha é verificada antes da confirmação (senha errada em conta não confirmada → `401`).
+  - E-mail inexistente também executa a comparação bcrypt contra um hash fixo, para não revelar contas pelo tempo de resposta.
+  - Sessão única é serializada por `SELECT ... FOR UPDATE` na linha do usuário, na mesma transação que revoga e insere.
+  - O sign-in não valida o formato do e-mail (só obrigatório); um e-mail malformado resulta em `401`.
+  - A página de sign-up ganha o link "Already have an account? Sign in".
 
 ## Pontos em aberto
 

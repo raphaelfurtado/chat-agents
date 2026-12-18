@@ -2,6 +2,8 @@ import { Module } from "@nestjs/common";
 import { SharedModule } from "../shared/shared.module";
 import { ConfirmAccountUseCase } from "./application/confirm-account.use-case";
 import { RequestPasswordResetUseCase } from "./application/request-password-reset.use-case";
+import { SignInUseCase } from "./application/sign-in.use-case";
+import { SignOutUseCase } from "./application/sign-out.use-case";
 import { SignUpUseCase } from "./application/sign-up.use-case";
 import { AccountConfirmationRepository } from "./domain/account-confirmation.repository";
 import { PasswordHasher } from "./domain/password-hasher";
@@ -18,6 +20,7 @@ import { ConfirmAccountController } from "./interface/confirm-account.controller
 import { PasswordResetController } from "./interface/password-reset.controller";
 import { SessionController } from "./interface/session.controller";
 import { SessionGuard } from "./interface/session.guard";
+import { SignInController } from "./interface/sign-in.controller";
 
 @Module({
   imports: [SharedModule],
@@ -26,11 +29,14 @@ import { SessionGuard } from "./interface/session.guard";
     ConfirmAccountController,
     SessionController,
     PasswordResetController,
+    SignInController,
   ],
   providers: [
     SignUpUseCase,
     ConfirmAccountUseCase,
     RequestPasswordResetUseCase,
+    SignInUseCase,
+    SignOutUseCase,
     SessionGuard,
     { provide: UserRepository, useClass: DrizzleUserRepository },
     { provide: PasswordHasher, useClass: BcryptPasswordHasher },

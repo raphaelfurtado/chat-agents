@@ -12,6 +12,13 @@ async function fillSignUp(page: Page, confirmPassword = "analytical-engine") {
   await page.getByLabel("Confirm password").fill(confirmPassword);
 }
 
+// Signed out: the auth layout checks the session and must not send the visitor to /app.
+test.beforeEach(async ({ page }) => {
+  await page.route("**/api/v1/auth/session", (route) =>
+    route.fulfill({ status: 401, json: { statusCode: 401, message: "Unauthorized" } }),
+  );
+});
+
 test("signing up shows the generic confirmation message", async ({ page }) => {
   let requestBody: unknown;
   await page.route("**/api/v1/auth/sign-up", async (route) => {

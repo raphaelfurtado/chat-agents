@@ -1,7 +1,13 @@
 import { Inject, Injectable } from "@nestjs/common";
+import { eq, sql } from "drizzle-orm";
 import { DatabaseService } from "../../shared/database/database.service";
-import { type NewUserWithConfirmationToken, UserRepository } from "../domain/user.repository";
+import {
+  type NewUserWithConfirmationToken,
+  type UserCredentials,
+  UserRepository,
+} from "../domain/user.repository";
 import { accountConfirmationTokens, users } from "./auth.schema";
+import { publicUserColumns } from "./drizzle-session.repository";
 
 @Injectable()
 export class DrizzleUserRepository extends UserRepository {
@@ -35,5 +41,20 @@ export class DrizzleUserRepository extends UserRepository {
 
       return user.id;
     });
+  }
+
+  async findCredentialsByEmail(email: string): Promise<UserCredentials | null> {
+    // Matches the unique index on lower(email).
+    const [row] = await this.database.db
+      .select({
+        user: publicUserColumns,
+        passwordHash: users.passwordHash,
+        confirmedAt: users.confirmedAt,
+      })
+      .from(users)
+      .where(eq(sql`lower(${users.email})`, email.toLowerCase()))
+      .limit(1);
+
+    return row ?? null;
   }
 }

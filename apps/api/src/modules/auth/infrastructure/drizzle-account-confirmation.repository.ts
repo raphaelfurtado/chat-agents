@@ -7,7 +7,7 @@ import {
 } from "../domain/account-confirmation.repository";
 import type { AuthenticatedSession } from "../domain/session.repository";
 import { accountConfirmationTokens, users } from "./auth.schema";
-import { insertSession, publicUserColumns } from "./drizzle-session.repository";
+import { publicUserColumns, startExclusiveSession } from "./drizzle-session.repository";
 
 @Injectable()
 export class DrizzleAccountConfirmationRepository extends AccountConfirmationRepository {
@@ -47,7 +47,12 @@ export class DrizzleAccountConfirmationRepository extends AccountConfirmationRep
         throw new Error("Confirmation token points to a missing user.");
       }
 
-      const sessionId = await insertSession(tx, { userId: user.id, ...input.session });
+      // Single-session rule: the confirmation session replaces any earlier one.
+      const { sessionId } = await startExclusiveSession(
+        tx,
+        { userId: user.id, ...input.session },
+        input.now,
+      );
 
       return { sessionId, user };
     });
