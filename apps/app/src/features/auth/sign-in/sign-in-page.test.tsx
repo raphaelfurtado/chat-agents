@@ -49,6 +49,12 @@ describe("Sign-in page", () => {
     );
   });
 
+  it("only confirms a password change when coming from the reset password page", async () => {
+    await openPage();
+
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
   it("requires both fields before calling the API", async () => {
     await openPage();
 

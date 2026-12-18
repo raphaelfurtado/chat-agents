@@ -76,6 +76,11 @@ Fecha o fluxo de recuperação de acesso: sem esta fatia, o link enviado pela `0
 - **Premissas da auditoria (orquestração 2026-12-18):**
   - Reutiliza o repositório de sessões (`002`/`003`) para revogar sessões e o repositório de tokens de reset da `004`.
   - CA-06 no Playwright com a API interceptada por `page.route`; regras de token/senha/sessão cobertas por Supertest.
+- **Premissas da implementação (sem consulta ao usuário, opção conservadora):**
+  - A nova senha segue a regra completa da `001`: 8 caracteres a 72 bytes (limite do bcrypt).
+  - Token ausente responde `400` de validação (`errors.token`); token inexistente, expirado ou usado responde `400` com "This password reset link is invalid or has expired.".
+  - A confirmação no sign-in chega pelo `state` da navegação e aparece num `<output>` (status).
+  - Ao concluir o reset, o app descarta a sessão em cache (as sessões foram revogadas).
 
 ## Pontos em aberto
 

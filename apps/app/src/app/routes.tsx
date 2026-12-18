@@ -2,6 +2,7 @@ import { Navigate, type RouteObject } from "react-router";
 import { AuthLayout } from "@/features/auth/auth-layout";
 import { ConfirmAccountPage } from "@/features/auth/confirm-account/confirm-account-page";
 import { ForgotPasswordPage } from "@/features/auth/forgot-password/forgot-password-page";
+import { ResetPasswordPage } from "@/features/auth/reset-password/reset-password-page";
 import { SignInPage } from "@/features/auth/sign-in/sign-in-page";
 import { SignUpPage } from "@/features/auth/sign-up/sign-up-page";
 import { HomePage } from "@/features/home/home-page";
@@ -24,6 +25,7 @@ export const routes: RouteObject[] = [
       { path: "sign-up", element: <SignUpPage /> },
       { path: "confirm-account", element: <ConfirmAccountPage /> },
       { path: "forgot-password", element: <ForgotPasswordPage /> },
+      { path: "reset-password", element: <ResetPasswordPage /> },
     ],
   },
   {
