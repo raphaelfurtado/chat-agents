@@ -1,16 +1,5 @@
 import type { EmailMessage } from "../../shared/email/email.types";
-
-const HTML_ESCAPES: Record<string, string> = {
-  "&": "&amp;",
-  "<": "&lt;",
-  ">": "&gt;",
-  '"': "&quot;",
-  "'": "&#39;",
-};
-
-function escapeHtml(value: string): string {
-  return value.replaceAll(/[&<>"']/g, (char) => HTML_ESCAPES[char] ?? char);
-}
+import { escapeHtml } from "../../shared/email/escape-html";
 
 export function buildAccountConfirmationEmail(params: {
   to: string;

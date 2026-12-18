@@ -1,7 +1,7 @@
 # Auth — Esqueci a senha
 
 - **Spec:** `004-auth-forgot-password`
-- **Status:** pronta para implementação
+- **Status:** implementada
 - **Data:** 2026-12-18
 - **Depende de:** `001-auth-sign-up`
 
@@ -78,6 +78,9 @@ Pessoas que esqueceram a senha ficam sem acesso à plataforma. Esta fatia permit
 - **Premissas da auditoria (orquestração 2026-12-18):**
   - Para não revelar a existência do e-mail pelo tempo de resposta, o envio do e-mail de reset não é aguardado pela resposta (falha logada); a resposta `202` sai após o mesmo caminho de validação nos dois casos.
   - Roda em paralelo com a `002`: as duas geram migração Drizzle; o orquestrador regenera a migração na integração se o journal conflitar.
+- **Premissas da implementação (subagent, 2026-12-18):**
+  - "Invalidar tokens anteriores não usados" = excluí-los na mesma transação que cria o novo token.
+  - O e-mail é procurado por `lower(email)`, normalizado (`trim` + minúsculas) como no sign-up; logs não incluem e-mail nem token.
 
 ## Pontos em aberto
 
