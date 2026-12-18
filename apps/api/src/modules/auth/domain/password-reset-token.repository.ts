@@ -10,6 +10,18 @@ export type ValidPasswordResetToken = {
   expiresAt: Date;
 };
 
+export type ResetPasswordInput = {
+  tokenHash: string;
+  /** bcrypt hash of the new password. */
+  passwordHash: string;
+  now: Date;
+};
+
+export type PasswordResetResult = PasswordResetRecipient & {
+  /** How many active sessions of the person were revoked. */
+  revokedSessions: number;
+};
+
 /** Persistence of password reset tokens (issued by spec 004, consumed by spec 005). */
 export abstract class PasswordResetTokenRepository {
   /**
@@ -26,4 +38,11 @@ export abstract class PasswordResetTokenRepository {
 
   /** Marks an unused token as used. Returns `false` when it was already used (single use). */
   abstract markAsUsed(tokenId: string, usedAt?: Date): Promise<boolean>;
+
+  /**
+   * In a single transaction: uses the token (only if unused and not expired at `now`), stores
+   * the new password hash and revokes every active session of the person. Returns `null`, and
+   * changes nothing, when the token cannot be used.
+   */
+  abstract resetPassword(input: ResetPasswordInput): Promise<PasswordResetResult | null>;
 }

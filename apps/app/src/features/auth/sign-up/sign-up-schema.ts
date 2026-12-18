@@ -4,6 +4,16 @@ import { z } from "zod";
 export const PASSWORD_MIN_LENGTH = 8;
 const PASSWORD_MAX_BYTES = 72;
 
+/** Rules for a password being chosen (sign-up and password reset). */
+export const newPasswordSchema = z
+  .string()
+  .min(PASSWORD_MIN_LENGTH, {
+    error: `Password must be at least ${PASSWORD_MIN_LENGTH} characters`,
+  })
+  .refine((value) => new TextEncoder().encode(value).length <= PASSWORD_MAX_BYTES, {
+    error: `Password must be at most ${PASSWORD_MAX_BYTES} characters`,
+  });
+
 const requiredName = (label: string) =>
   z
     .string()
@@ -20,14 +30,7 @@ export const signUpSchema = z
       .trim()
       .min(1, { error: "Email is required" })
       .pipe(z.email({ error: "Enter a valid email address" }).max(254)),
-    password: z
-      .string()
-      .min(PASSWORD_MIN_LENGTH, {
-        error: `Password must be at least ${PASSWORD_MIN_LENGTH} characters`,
-      })
-      .refine((value) => new TextEncoder().encode(value).length <= PASSWORD_MAX_BYTES, {
-        error: `Password must be at most ${PASSWORD_MAX_BYTES} characters`,
-      }),
+    password: newPasswordSchema,
     passwordConfirmation: z.string().min(1, { error: "Confirm your password" }),
   })
   .refine((data) => data.password === data.passwordConfirmation, {

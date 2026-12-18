@@ -3,10 +3,13 @@ import { and, eq, gt, isNull, sql } from "drizzle-orm";
 import { DatabaseService } from "../../shared/database/database.service";
 import {
   type PasswordResetRecipient,
+  type PasswordResetResult,
   PasswordResetTokenRepository,
+  type ResetPasswordInput,
   type ValidPasswordResetToken,
 } from "../domain/password-reset-token.repository";
 import { users } from "./auth.schema";
+import { revokeActiveSessions } from "./drizzle-session.repository";
 import { passwordResetTokens } from "./password-reset-token.schema";
 
 @Injectable()
@@ -78,5 +81,40 @@ export class DrizzlePasswordResetTokenRepository extends PasswordResetTokenRepos
       .returning({ id: passwordResetTokens.id });
 
     return updated.length > 0;
+  }
+
+  resetPassword(input: ResetPasswordInput): Promise<PasswordResetResult | null> {
+    return this.database.db.transaction(async (tx) => {
+      // Conditional update: concurrent requests with the same token can only use it once.
+      const [token] = await tx
+        .update(passwordResetTokens)
+        .set({ usedAt: input.now })
+        .where(
+          and(
+            eq(passwordResetTokens.tokenHash, input.tokenHash),
+            isNull(passwordResetTokens.usedAt),
+            gt(passwordResetTokens.expiresAt, input.now),
+          ),
+        )
+        .returning({ userId: passwordResetTokens.userId });
+
+      if (!token) {
+        return null;
+      }
+
+      const [user] = await tx
+        .update(users)
+        .set({ passwordHash: input.passwordHash, updatedAt: input.now })
+        .where(eq(users.id, token.userId))
+        .returning({ userId: users.id, email: users.email, firstName: users.firstName });
+
+      if (!user) {
+        throw new Error("Password reset token points to a missing user.");
+      }
+
+      const revokedSessions = await revokeActiveSessions(tx, user.userId, input.now);
+
+      return { ...user, revokedSessions };
+    });
   }
 }

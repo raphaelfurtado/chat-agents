@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ApiError, fieldErrorsFrom, postJson } from "@/lib/api-client";
 import { SESSION_QUERY_KEY, type SessionUser } from "../session/session";
@@ -39,12 +39,18 @@ function signInErrorMessage(error: unknown): string {
   return UNEXPECTED_ERROR_MESSAGE;
 }
 
+/** Set by the reset password page after a successful change. */
+function hasPasswordResetState(state: unknown): boolean {
+  return (state as { passwordReset?: unknown } | null)?.passwordReset === true;
+}
+
 export function SignInPage() {
   const formRef = useRef<HTMLFormElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
   const [errors, setErrors] = useState<FieldErrors>({});
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const passwordReset = hasPasswordResetState(useLocation().state);
 
   const signIn = useMutation({
     mutationFn: (values: SignInValues) => postJson<SessionUser>("/api/v1/auth/sign-in", values),
@@ -96,6 +102,12 @@ export function SignInPage() {
       <p className="mt-2 text-[15px] text-muted-foreground text-pretty">
         Use the email and password of your confirmed account.
       </p>
+
+      {passwordReset ? (
+        <output className="mt-6 block rounded-md border border-ring/30 bg-mint-cream px-3 py-2 text-sm text-pretty">
+          Your password has been changed. Sign in with your new password.
+        </output>
+      ) : null}
 
       <form ref={formRef} noValidate onSubmit={handleSubmit} className="mt-8 grid gap-5">
         <FormField

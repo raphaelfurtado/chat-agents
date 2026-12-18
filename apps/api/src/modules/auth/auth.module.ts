@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 import { SharedModule } from "../shared/shared.module";
 import { ConfirmAccountUseCase } from "./application/confirm-account.use-case";
 import { RequestPasswordResetUseCase } from "./application/request-password-reset.use-case";
+import { ResetPasswordUseCase } from "./application/reset-password.use-case";
 import { SignInUseCase } from "./application/sign-in.use-case";
 import { SignOutUseCase } from "./application/sign-out.use-case";
 import { SignUpUseCase } from "./application/sign-up.use-case";
@@ -35,6 +36,7 @@ import { SignInController } from "./interface/sign-in.controller";
     SignUpUseCase,
     ConfirmAccountUseCase,
     RequestPasswordResetUseCase,
+    ResetPasswordUseCase,
     SignInUseCase,
     SignOutUseCase,
     SessionGuard,

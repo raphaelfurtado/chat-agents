@@ -46,11 +46,11 @@ Scripts disponíveis em `apps/api` e `apps/app`: `dev`, `build`, `lint`, `format
 ## Testes
 
 - **API** (`apps/api`):
-  - Vitest: `src/**/*.spec.ts` (integração `GET /api/v1/health`, `POST /api/v1/auth/sign-up`, `POST /api/v1/auth/confirm-account`, `GET /api/v1/auth/session`, `POST /api/v1/auth/sign-in`, `POST /api/v1/auth/sign-out` (sessão única, inclusive com sign-ins concorrentes) e `POST /api/v1/auth/forgot-password` com Supertest + PGlite, e-mail de nova sessão, repositório de tokens de reset, `EmailService` com SDKs simulados, dependências).
+  - Vitest: `src/**/*.spec.ts` (integração `GET /api/v1/health`, `POST /api/v1/auth/sign-up`, `POST /api/v1/auth/confirm-account`, `GET /api/v1/auth/session`, `POST /api/v1/auth/sign-in`, `POST /api/v1/auth/sign-out` (sessão única, inclusive com sign-ins concorrentes), `POST /api/v1/auth/forgot-password` e `POST /api/v1/auth/reset-password` (troca atômica da senha, uso único do token e revogação de sessões) com Supertest + PGlite, e-mail de nova sessão, repositório de tokens de reset, `EmailService` com SDKs simulados, dependências).
   - E2E: `test/**/*.e2e-spec.ts` com Vitest + Supertest (`bun run --cwd apps/api test:e2e`).
 - **App** (`apps/app`):
-  - Vitest + Testing Library + jsdom: `src/**/*.{test,spec}.{ts,tsx}` (rotas e proteção de `/app/*`, páginas `/auth/sign-in`, `/auth/sign-up`, `/auth/confirm-account` e `/auth/forgot-password` com `fetch` simulado (`src/test/mock-api.ts` responde à checagem de sessão do `AuthLayout`), sign-out e redirecionamento de autenticados em `/auth/*` e importação de `@repo/ui`).
-  - Playwright: `e2e/**/*.spec.ts` (sign-up, sign-in → home → sign-out, confirmação de conta → home, redirecionamento de `/app/*` sem sessão e de autenticados em `/auth/*`, forgot-password, com a API interceptada por `page.route`); para rodar em paralelo com outro worktree use `APP_PORT=<porta>`; o `webServer` do Playwright sobe o Vite em `http://localhost:5173` automaticamente (`bun run --cwd apps/app test:e2e`).
+  - Vitest + Testing Library + jsdom: `src/**/*.{test,spec}.{ts,tsx}` (rotas e proteção de `/app/*`, páginas `/auth/sign-in`, `/auth/sign-up`, `/auth/confirm-account`, `/auth/forgot-password` e `/auth/reset-password` com `fetch` simulado (`src/test/mock-api.ts` responde à checagem de sessão do `AuthLayout`), sign-out e redirecionamento de autenticados em `/auth/*` e importação de `@repo/ui`).
+  - Playwright: `e2e/**/*.spec.ts` (sign-up, sign-in → home → sign-out, confirmação de conta → home, redirecionamento de `/app/*` sem sessão e de autenticados em `/auth/*`, forgot-password e reset-password (forgot → link → nova senha → sign-in), com a API interceptada por `page.route`); para rodar em paralelo com outro worktree use `APP_PORT=<porta>`; o `webServer` do Playwright sobe o Vite em `http://localhost:5173` automaticamente (`bun run --cwd apps/app test:e2e`).
 
 ## Infraestrutura local
 
