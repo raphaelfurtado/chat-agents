@@ -2,5 +2,9 @@
   "extends": ["../../.oxlintrc.json"],
   "env": {
     "node": true
+  },
+  "rules": {
+    "typescript/no-extraneous-class": ["warn", { "allowWithDecorator": true }],
+    "import/no-unassigned-import": ["warn", { "allow": ["reflect-metadata"] }]
   }
 }

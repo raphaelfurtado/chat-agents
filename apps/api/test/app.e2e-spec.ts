@@ -4,13 +4,14 @@ import { Test } from "@nestjs/testing";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { AppModule } from "../src/app.module";
+import { configureApp } from "../src/app.setup";
 
-describe("GET / (e2e)", () => {
+describe("GET /api/v1/health (e2e)", () => {
   let app: INestApplication;
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
-    app = moduleRef.createNestApplication();
+    app = configureApp(moduleRef.createNestApplication());
     await app.init();
   });
 
@@ -18,11 +19,10 @@ describe("GET / (e2e)", () => {
     await app.close();
   });
 
-  it("responde 200 em JSON com Hello World", async () => {
-    const response = await request(app.getHttpServer()).get("/");
+  it("responds 200 with status ok", async () => {
+    const response = await request(app.getHttpServer()).get("/api/v1/health");
 
     expect(response.status).toBe(200);
-    expect(response.headers["content-type"]).toMatch(/^application\/json/);
-    expect(response.body).toEqual({ message: "Hello World" });
+    expect(response.body).toEqual({ status: "ok" });
   });
 });

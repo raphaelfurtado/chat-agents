@@ -17,6 +17,7 @@
     "infra:up": "bun scripts/infra-up.ts",
     "infra:down": "bun scripts/infra-down.ts",
     "db:migrate": "bun scripts/db-migrate.ts",
+    "db:generate": "bun run --cwd apps/api db:generate",
     "prepare": "lefthook install"
   },
   "devDependencies": {

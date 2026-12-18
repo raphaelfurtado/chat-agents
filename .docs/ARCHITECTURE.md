@@ -11,21 +11,26 @@ chat-agents/
 ├─ apps/
 │  ├─ api/                       # Nest.js, porta 3000
 │  │  ├─ src/
-│  │  │  ├─ main.ts              # bootstrap HTTP (PORT ou 3000)
+│  │  │  ├─ main.ts              # bootstrap HTTP (PORT ou 3000) com configureApp()
+│  │  │  ├─ app.setup.ts         # prefixo global /api/v1 (runtime e testes)
 │  │  │  ├─ app.module.ts
-│  │  │  ├─ app.controller.ts    # GET / → {"message":"Hello World"}
-│  │  │  └─ modules/shared/      # SupabaseService (lazy) e módulo compartilhado
-│  │  └─ test/app.e2e-spec.ts    # E2E com Supertest (Vitest)
+│  │  │  └─ modules/
+│  │  │     ├─ health/           # GET /api/v1/health → {"status":"ok"}
+│  │  │     ├─ auth/             # sign-up (domain, application, infrastructure, interface)
+│  │  │     └─ shared/           # DatabaseService (Drizzle), EmailService, ZodValidationPipe, SupabaseService
+│  │  ├─ drizzle.config.ts       # gera migrações em ../../supabase/migrations
+│  │  └─ test/                   # E2E com Supertest (Vitest) e support/test-database.ts (PGlite)
 │  └─ app/                       # React + Vite, porta 5173
 │     ├─ src/
-│     │  ├─ main.tsx
-│     │  ├─ App.tsx              # rota / com h1 "Hello World"
+│     │  ├─ main.tsx             # QueryClientProvider + RouterProvider
+│     │  ├─ app/routes.tsx       # / → /auth/sign-up, /auth/*, 404
+│     │  ├─ features/auth/       # AuthLayout e página /auth/sign-up
 │     │  ├─ index.css            # Tailwind v4 + tokens pastel + @font-face
-│     │  ├─ components/ui/       # base shadcn/ui (Button)
-│     │  ├─ lib/utils.ts         # cn (clsx + tailwind-merge)
+│     │  ├─ components/ui/       # base shadcn/ui (Button, Input, Label)
+│     │  ├─ lib/                 # cn (utils.ts) e cliente HTTP (api-client.ts)
 │     │  ├─ assets/fonts/        # GeistVF.woff e GeistMonoVF.woff
 │     │  └─ test/setup.ts
-│     ├─ e2e/smoke.spec.ts       # smoke Playwright de /
+│     ├─ e2e/sign-up.spec.ts     # Playwright do fluxo de sign-up (API interceptada)
 │     ├─ components.json         # config shadcn/ui
 │     └─ vite.config.ts
 ├─ packages/
@@ -33,10 +38,11 @@ chat-agents/
 │  └─ typescript-config/         # @repo/typescript-config
 ├─ infra/observability/          # loki.yaml, tempo.yaml, mimir.yaml
 ├─ scripts/                      # infra-up.ts, infra-down.ts, db-migrate.ts
-├─ supabase/                     # config.toml, migrations/
+├─ supabase/                     # config.toml, migrations/ (SQL gerado pelo drizzle-kit + meta/)
 ├─ docker-compose.yml            # stack LGTM (Grafana, Loki, Tempo, Mimir)
 ├─ .docs/                        # documentação do projeto
 ├─ .opencode/commands/           # comandos do OpenCode (commit-and-push)
+├─ .claude/                      # skills do Claude Code (sincronizadas com .agents/skills) e hooks
 ├─ .specs/ .plans/ .adrs/        # specs, planos e decisões arquiteturais
 ├─ turbo.json                    # tasks do monorepo
 └─ package.json                  # workspaces: apps/*, packages/*
@@ -44,31 +50,36 @@ chat-agents/
 
 ### Stack instalada
 
-| Ferramenta            | Versão / observação                                                       |
-| --------------------- | ------------------------------------------------------------------------- |
-| Bun                   | `1.4.4` (gerenciador e runtime de scripts)                                |
-| Node.js               | `>=24`                                                                    |
-| Turborepo             | `^2.11.15`                                                                |
-| TypeScript            | `7.0.2` (`strict`, `noUncheckedIndexedAccess`, `strictNullChecks`)        |
-| API — Nest.js         | `@nestjs/common`, `@nestjs/core`, `@nestjs/platform-express` `12.7.2`     |
-| API — Supabase client | `@supabase/supabase-js` `2.120.1`                                         |
-| API — bcrypt          | `bcrypt` `6.0.0`                                                          |
-| App — React           | `react` / `react-dom` `19.3.1`                                            |
-| App — Vite            | `vite` `8.4.4` + `@vitejs/plugin-react` `6.3.1`                           |
-| App — TailwindCSS     | `tailwindcss` `4.3.5` + `@tailwindcss/vite` `4.3.5`                       |
-| App — shadcn/ui base  | config manual (`components.json`, `cn`, `Button` com Radix Slot + CVA)    |
-| App — dados/datas     | TanStack Query `5.108.8`, Table `9.3.1`, Charts `1.5.1`, date-fns `4.4.0` |
-| Testes — runners      | Vitest `5.1.2`, Supertest `7.3.2`, Playwright `1.66.1`                    |
-| Testes — apoio (app)  | Testing Library `16.3.3`, jest-dom `8.0.0`, jsdom `31.3.0`                |
-| Lint/format           | OXLint `1.98.0` + OXFmt `0.83.0`                                          |
-| Hooks                 | Lefthook `2.3.3` + lint-staged `17.7.0`                                   |
-| Commits               | commitlint `21.3.0` + Conventional Commits, comando `/commit-and-push`    |
-| Infra                 | Supabase CLI `2.122.1`, Docker Compose                                    |
+| Ferramenta            | Versão / observação                                                         |
+| --------------------- | --------------------------------------------------------------------------- |
+| Bun                   | `1.4.4` (gerenciador e runtime de scripts)                                  |
+| Node.js               | `>=24`                                                                      |
+| Turborepo             | `^2.11.15`                                                                  |
+| TypeScript            | `7.0.2` (`strict`, `noUncheckedIndexedAccess`, `strictNullChecks`)          |
+| API — Nest.js         | `@nestjs/common`, `@nestjs/core`, `@nestjs/platform-express` `12.7.2`       |
+| API — Supabase client | `@supabase/supabase-js` `2.120.1`                                           |
+| API — bcrypt          | `bcrypt` `6.0.0`                                                            |
+| API — banco (ORM)     | `drizzle-orm` `0.45.4` + `postgres` `4.3.0`; `drizzle-kit` `0.31.11` (dev)  |
+| API — e-mail          | `mailtrap` `6.3.1` (non-production), `resend` `6.49.0` (production)         |
+| API/App — validação   | `zod` `4.6.7`                                                               |
+| App — rotas           | `react-router` `8.5.5`                                                      |
+| App — React           | `react` / `react-dom` `19.3.1`                                              |
+| App — Vite            | `vite` `8.4.4` + `@vitejs/plugin-react` `6.3.1`                             |
+| App — TailwindCSS     | `tailwindcss` `4.3.5` + `@tailwindcss/vite` `4.3.5`                         |
+| App — shadcn/ui base  | config manual (`components.json`, `cn`, `Button` com Radix Slot + CVA)      |
+| App — dados/datas     | TanStack Query `5.108.8`, Table `9.3.1`, Charts `1.5.1`, date-fns `4.4.0`   |
+| Testes — runners      | Vitest `5.1.2`, Supertest `7.3.2`, Playwright `1.66.1`                      |
+| Testes — apoio (app)  | Testing Library `16.3.3`, jest-dom `8.0.0`, jsdom `31.3.0`                  |
+| Testes — apoio (API)  | `@electric-sql/pglite` `0.6.3` (Postgres em memória com as migrações reais) |
+| Lint/format           | OXLint `1.98.0` + OXFmt `0.83.0`                                            |
+| Hooks                 | Lefthook `2.3.3` + lint-staged `17.7.0`                                     |
+| Commits               | commitlint `21.3.0` + Conventional Commits, comando `/commit-and-push`      |
+| Infra                 | Supabase CLI `2.122.1`, Docker Compose                                      |
 
 ### Workspaces
 
-- `apps/api` (`api`): API Nest.js na porta 3000. Contém `GET /`, `AppModule` e `SharedModule` com `SupabaseService` (cliente Supabase criado sob demanda com `SUPABASE_URL` e `SUPABASE_ANON_KEY`). Scripts: `dev` (`tsc-watch` + `node dist/main.js`), `build` (`tsc -p tsconfig.build.json`), `start`, `lint`, `format`, `codes:fix`, `types:check`, `test` (Vitest) e `test:e2e` (Vitest + Supertest).
-- `apps/app` (`app`): SPA React + Vite na porta 5173, sem roteador nesta fundação. Tailwind v4 configurado via `@tailwindcss/vite`, tokens pastel e base shadcn/ui em `src/index.css`, `src/lib/utils.ts` e `src/components/ui/button.tsx`; fontes Geist declaradas via `@font-face`. Scripts: `dev`, `build`, `preview`, `lint`, `format`, `codes:fix`, `types:check`, `test` (Vitest + Testing Library) e `test:e2e` (Playwright).
+- `apps/api` (`api`): API Nest.js na porta 3000. Todos os endpoints ficam sob `/api/v1` (`configureApp()` em `src/app.setup.ts`, usado pelo `main.ts` e pelos testes); `GET /api/v1/health` responde `{"status":"ok"}`. Módulos: `health`, `auth` (`POST /api/v1/auth/sign-up`) e `shared` (`DatabaseService`, `EmailService`, `ZodValidationPipe` e `SupabaseService`). Scripts: `dev` (`tsc-watch` + `node --env-file-if-exists=../../.env dist/main.js`), `build` (`tsc -p tsconfig.build.json`), `start` (também carrega o `.env` da raiz), `lint`, `format`, `codes:fix`, `types:check`, `test` (Vitest), `test:e2e` (Vitest + Supertest) e `db:generate` (`drizzle-kit generate`).
+- `apps/app` (`app`): SPA React + Vite na porta 5173, com `react-router` (`src/app/routes.tsx`): `/` redireciona para `/auth/sign-up`, páginas públicas em `/auth/*`, 404 para o resto. Chamadas à API usam caminhos relativos (`/api/v1/...`), e o Vite faz proxy de `/api` para `API_URL` (lido do `.env` da raiz, padrão `http://localhost:3000`). Tailwind v4 configurado via `@tailwindcss/vite`, tokens pastel e base shadcn/ui em `src/index.css`, `src/lib/utils.ts` e `src/components/ui/` (`button.tsx`, `input.tsx`, `label.tsx`); fontes Geist declaradas via `@font-face`. Scripts: `dev`, `build`, `preview`, `lint`, `format`, `codes:fix`, `types:check`, `test` (Vitest + Testing Library) e `test:e2e` (Playwright).
 - `packages/ui` (`@repo/ui`): componentes React compartilhados, exportados via `./*` → `./src/*.tsx` (ex.: `@repo/ui/button`). Hoje contém `Button` (exige `appName`), `Card` e `Code` como stubs iniciais.
 - `packages/typescript-config` (`@repo/typescript-config`): `base.json`, `nest.json`, `react-vite.json` e `react-library.json`.
 
@@ -99,17 +110,26 @@ chat-agents/
   - Tempo `2.10.11` em `http://localhost:3200`, OTLP em `4317`/`4318`, volume `tempo-data`, config `tempo.yaml`.
   - Mimir `3.2.7` em `http://localhost:9009`, volume `mimir-data`, config `mimir.yaml`.
 - **Supabase local** (`supabase/config.toml`, gerado pela Supabase CLI): API/DB/Studio nas portas padrão `54321`/`54322`/`54323`, Mailpit em `54324`; migrações em `supabase/migrations/`.
-- **Scripts**: `bun run infra:up`, `bun run infra:down`, `bun run db:migrate`.
+- **Scripts**: `bun run infra:up`, `bun run infra:down`, `bun run db:generate`, `bun run db:migrate`.
+
+### Convenções da API e do app
+
+- **Idioma:** código, identificadores, rotas de páginas, endpoints, payloads, mensagens da API, e-mails e textos de UI em **en-US**; a documentação em `.docs/` continua em pt-BR (ver [DEVELOPMENT.md](./DEVELOPMENT.md)).
+- **Versionamento da API:** todo endpoint fica sob `/api/v1/*`; os de autenticação sob `/api/v1/auth/*`.
+- **Rotas do app:** páginas de autenticação são públicas e ficam em `/auth/*`; páginas autenticadas ficarão em `/app/*` (área privada criada pela spec `002-auth-confirm-account`).
+- **Acesso a dados:** Drizzle ORM sobre o Postgres do Supabase via `DATABASE_URL`. A conexão é aberta sob demanda pelo `DatabaseService` (`modules/shared/database`). O schema de cada tabela fica no módulo dono (`modules/<domínio>/infrastructure/*.schema.ts`). Tabelas de domínio não são acessadas pelo `@supabase/supabase-js`.
+- **Migrações:** altere o schema e rode `bun run db:generate` (gera `supabase/migrations/<timestamp>_<nome>.sql` e atualiza `supabase/migrations/meta/`); aplique com `bun run db:migrate`. Não escreva à mão SQL de tabelas que estão no schema do Drizzle. As tabelas são criadas com RLS habilitado e sem políticas, para que a Data API do Supabase (chave anônima) não as exponha; a API usa o papel `postgres`.
+- **E-mails:** sempre pelo `EmailService` (`modules/shared/email`). Com `NODE_ENV=production` o envio é feito pelo **Resend** (`RESEND_API_KEY`); em qualquer outro valor (ou sem `NODE_ENV`), pela inbox de teste (sandbox) do **Mailtrap** (`MAILTRAP_API_TOKEN`, `MAILTRAP_SANDBOX_ID`). O remetente vem de `EMAIL_FROM`/`EMAIL_FROM_NAME`. Só os adapters em `modules/shared/email/providers/` importam os SDKs.
 
 ### Decisões arquiteturais
 
-Registradas em [`./.adrs/0001-fundacao.md`](../.adrs/0001-fundacao.md).
+Registradas em [`./.adrs/`](../.adrs/): fundação em [`0001-fundacao.md`](../.adrs/0001-fundacao.md) e convenções de API, dados, e-mail e rotas do app em [`0004-auth-sign-up.md`](../.adrs/0004-auth-sign-up.md).
 
 ## Direção planejada
 
-- **Back-end**: evoluir `apps/api/src/modules` com camadas + Vertical Slices por domínio (`accounts`, `agents`, `connectors` etc.), conforme [DEVELOPMENT.md](./DEVELOPMENT.md).
-- **Front-end**: adicionar roteador e telas de produto no `apps/app`, consumindo `@repo/ui` e as bases de Tailwind/shadcn.
-- **Produto**: implementar experts, conectores, demandas e autenticação em specs próprias.
+- **Back-end**: evoluir `apps/api/src/modules` com camadas + Vertical Slices por domínio (`auth` já existe; `agents`, `connectors` etc.), conforme [DEVELOPMENT.md](./DEVELOPMENT.md).
+- **Front-end**: área privada `/app/*` e telas de produto no `apps/app`, consumindo `@repo/ui` e as bases de Tailwind/shadcn.
+- **Produto**: concluir a autenticação (specs `002` a `005` em `.specs/`) e implementar experts, conectores e demandas em specs próprias.
 - **Banco de dados**: PostgreSQL via Supabase, com migrações versionadas em `supabase/migrations/`.
 - **Observabilidade**: stack LGTM já disponível localmente; instrumentação dos fluxos e dashboards entram com as features.
 - **Deploy e CI/CD**: fora do escopo desta fundação; definir em spec futura (alvo previsto: Vercel + Supabase gerenciado).

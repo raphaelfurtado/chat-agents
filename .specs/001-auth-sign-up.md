@@ -1,7 +1,7 @@
 # Auth — Sign-up
 
 - **Spec:** `001-auth-sign-up`
-- **Status:** pronta para implementação
+- **Status:** concluída
 - **Data:** 2026-12-18
 - **Depende de:** —
 
@@ -157,6 +157,16 @@ Pessoas precisam criar uma conta para usar a plataforma de experts ([BUSINESS.md
 - **Biblioteca de roteamento do app (ex.: React Router) é escolhida e instalada nesta spec.**
   - **Motivo:** o app ainda não tem roteador e todas as specs dependem de rotas.
   - **Impacto se mudar:** registrar em ADR.
+
+- **Decisões de implementação (registradas no ADR `0004-auth-sign-up`):**
+  - driver `postgres` (postgres.js) com conexão aberta sob demanda; validação com `zod` na API e no app; Mailtrap pelo SDK `mailtrap` em modo sandbox (`MAILTRAP_API_TOKEN` + `MAILTRAP_SANDBOX_ID`) e Resend pelo SDK `resend`;
+  - o antigo `GET /` virou o health check `GET /api/v1/health`;
+  - o app chama `/api/v1/...` por caminho relativo, com proxy do Vite para `API_URL` (sem CORS nesta fatia);
+  - tabelas criadas com RLS habilitado e sem políticas, para não expor hashes pela Data API do Supabase;
+  - senha também limitada a 72 bytes (limite do bcrypt);
+  - testes de banco em PGlite com as migrações reais; `bun run db:migrate` validado no Supabase local.
+  - **Motivo:** escolhas técnicas sem impacto de produto, feitas na auditoria `feature-concept` (spec validada sem lacunas bloqueantes).
+  - **Impacto se mudar:** ver alternativas no ADR.
 
 ## Pontos em aberto
 

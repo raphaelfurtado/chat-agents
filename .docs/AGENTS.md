@@ -5,8 +5,9 @@ Guia de entrada para qualquer agente de código (ou pessoa) que for trabalhar ne
 ## Contexto rápido
 
 - Monorepo **Turborepo** com **Bun** (gerenciador de pacotes e runtime de scripts), **TypeScript 7** em modo `strict`.
-- **API:** `apps/api` — Nest.js, porta `3000` (`GET /` → `{"message":"Hello World"}`), Supabase client e bcrypt instalados.
-- **App:** `apps/app` — React 19 + Vite, porta `5173` (SPA, `/` com `h1` "Hello World"), TailwindCSS v4 + base shadcn/ui, TanStack Query/Table/Charts e date-fns.
+- **API:** `apps/api` — Nest.js, porta `3000`, endpoints versionados em `/api/v1/*` (`GET /api/v1/health`, `POST /api/v1/auth/sign-up`), Drizzle ORM sobre o Postgres do Supabase, bcrypt, zod e `EmailService` (Mailtrap fora de produção, Resend em produção).
+- **App:** `apps/app` — React 19 + Vite, porta `5173` (SPA com `react-router`: páginas públicas em `/auth/*`, privadas em `/app/*`; `/` leva a `/auth/sign-up`), TailwindCSS v4 + base shadcn/ui, TanStack Query/Table/Charts e date-fns.
+- **Idioma:** código, rotas, endpoints e textos de UI em **en-US**; documentação em pt-BR (ver [DEVELOPMENT.md](./DEVELOPMENT.md#idioma-do-código-e-do-produto)).
 - **Pacotes internos:** `@repo/ui` (componentes compartilhados em fonte TS) e `@repo/typescript-config`.
 - **Ferramentas:** OXLint (lint), OXFmt (formatação), Lefthook + lint-staged (hooks), commitlint + Conventional Commits (mensagens de commit), comando `/commit-and-push` do OpenCode (commit + push ao final de cada spec), Vitest/Supertest/Playwright (testes), Docker Compose (stack LGTM) e Supabase CLI (Supabase local).
 - O produto e a visão de negócio estão em [BUSINESS.md](./BUSINESS.md); o estado atual e a direção planejada em [ARCHITECTURE.md](./ARCHITECTURE.md).

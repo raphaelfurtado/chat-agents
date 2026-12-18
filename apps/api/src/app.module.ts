@@ -1,9 +1,9 @@
 import { Module } from "@nestjs/common";
-import { AppController } from "./app.controller";
+import { AuthModule } from "./modules/auth/auth.module";
+import { HealthModule } from "./modules/health/health.module";
 import { SharedModule } from "./modules/shared/shared.module";
 
 @Module({
-  imports: [SharedModule],
-  controllers: [AppController],
+  imports: [SharedModule, HealthModule, AuthModule],
 })
 export class AppModule {}

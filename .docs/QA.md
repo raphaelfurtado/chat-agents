@@ -4,19 +4,20 @@ Checklist de qualidade obrigatório para qualquer mudança de código. Use os co
 
 ## Comandos disponíveis (raiz)
 
-| Comando               | O que faz                                                                               |
-| --------------------- | --------------------------------------------------------------------------------------- |
-| `bun run lint`        | Roda OXLint em todos os workspaces via Turborepo e nos scripts da raiz                  |
-| `bun run format`      | Formata o monorepo com OXFmt                                                            |
-| `bun run codes:fix`   | Aplica OXLint `--fix` e OXFmt em todo o monorepo                                        |
-| `bun run types:check` | Checa tipos em todos os workspaces via Turborepo e nos scripts da raiz (`tsc --noEmit`) |
-| `bun run build`       | Build de todos os apps/pacotes via Turborepo                                            |
-| `bun run dev`         | Sobe `api` (3000) e `app` (5173) em modo desenvolvimento                                |
-| `bun run test`        | Executa testes Vitest (unitários/integração) em `apps/api` e `apps/app`                 |
-| `bun run test:e2e`    | Executa E2E: Supertest da API e Playwright do app                                       |
-| `bun run infra:up`    | Sobe a stack LGTM (`docker compose up -d`) e o Supabase local (`supabase start`)        |
-| `bun run infra:down`  | Derruba a stack LGTM (`docker compose down`) e o Supabase local (`supabase stop`)       |
-| `bun run db:migrate`  | Aplica migrações pendentes no banco local do Supabase (`supabase migration up --local`) |
+| Comando               | O que faz                                                                                           |
+| --------------------- | --------------------------------------------------------------------------------------------------- |
+| `bun run lint`        | Roda OXLint em todos os workspaces via Turborepo e nos scripts da raiz                              |
+| `bun run format`      | Formata o monorepo com OXFmt                                                                        |
+| `bun run codes:fix`   | Aplica OXLint `--fix` e OXFmt em todo o monorepo                                                    |
+| `bun run types:check` | Checa tipos em todos os workspaces via Turborepo e nos scripts da raiz (`tsc --noEmit`)             |
+| `bun run build`       | Build de todos os apps/pacotes via Turborepo                                                        |
+| `bun run dev`         | Sobe `api` (3000) e `app` (5173) em modo desenvolvimento                                            |
+| `bun run test`        | Executa testes Vitest (unitários/integração) em `apps/api` e `apps/app`                             |
+| `bun run test:e2e`    | Executa E2E: Supertest da API e Playwright do app                                                   |
+| `bun run infra:up`    | Sobe a stack LGTM (`docker compose up -d`) e o Supabase local (`supabase start`)                    |
+| `bun run infra:down`  | Derruba a stack LGTM (`docker compose down`) e o Supabase local (`supabase stop`)                   |
+| `bun run db:generate` | Gera uma migração SQL a partir do schema Drizzle em `supabase/migrations/` (`drizzle-kit generate`) |
+| `bun run db:migrate`  | Aplica migrações pendentes no banco local do Supabase (`supabase migration up --local`)             |
 
 ### Rodar por workspace
 
@@ -45,11 +46,11 @@ Scripts disponíveis em `apps/api` e `apps/app`: `dev`, `build`, `lint`, `format
 ## Testes
 
 - **API** (`apps/api`):
-  - Vitest: `src/**/*.spec.ts` (unitário do controller, integração `GET /` com Supertest, dependências).
+  - Vitest: `src/**/*.spec.ts` (integração `GET /api/v1/health` e `POST /api/v1/auth/sign-up` com Supertest + PGlite, `EmailService` com SDKs simulados, dependências).
   - E2E: `test/**/*.e2e-spec.ts` com Vitest + Supertest (`bun run --cwd apps/api test:e2e`).
 - **App** (`apps/app`):
-  - Vitest + Testing Library + jsdom: `src/**/*.{test,spec}.{ts,tsx}` (título da página e importação de `@repo/ui`).
-  - Playwright: `e2e/**/*.spec.ts`; o `webServer` do Playwright sobe o Vite em `http://localhost:5173` automaticamente (`bun run --cwd apps/app test:e2e`).
+  - Vitest + Testing Library + jsdom: `src/**/*.{test,spec}.{ts,tsx}` (rotas, página `/auth/sign-up` com `fetch` simulado e importação de `@repo/ui`).
+  - Playwright: `e2e/**/*.spec.ts` (fluxo de sign-up com a API interceptada por `page.route`); o `webServer` do Playwright sobe o Vite em `http://localhost:5173` automaticamente (`bun run --cwd apps/app test:e2e`).
 
 ## Infraestrutura local
 

@@ -45,8 +45,9 @@
   --destructive: #a63d40;
   --destructive-foreground: #ffffff;
   --border: var(--powder-petal);
-  --input: var(--powder-petal);
-  --ring: var(--powder-blue);
+  /* Darker than the pastel palette so field borders and focus rings reach 3:1 (WCAG 1.4.11). */
+  --input: #8f8279;
+  --ring: #3f6f91;
   --chart-1: var(--powder-blue);
   --chart-2: var(--petal-frost);
   --chart-3: var(--light-cyan);
@@ -66,6 +67,17 @@
 @theme inline {
   --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-powder-petal: var(--powder-petal);
+  --color-linen: var(--linen);
+  --color-soft-blush: var(--soft-blush);
+  --color-petal-frost: var(--petal-frost);
+  --color-light-cyan: var(--light-cyan);
+  --color-mint-cream: var(--mint-cream);
+  --color-parchment: var(--parchment);
+  --color-alice-blue: var(--alice-blue);
+  --color-pale-sky: var(--pale-sky);
+  --color-powder-blue: var(--powder-blue);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
