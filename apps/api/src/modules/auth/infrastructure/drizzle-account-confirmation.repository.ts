@@ -37,7 +37,8 @@ export class DrizzleAccountConfirmationRepository extends AccountConfirmationRep
       const [user] = await tx
         .update(users)
         .set({
-          confirmedAt: sql`coalesce(${users.confirmedAt}, ${input.now})`,
+          // Raw sql params skip the column mapping: postgres.js cannot serialize a Date here.
+          confirmedAt: sql`coalesce(${users.confirmedAt}, ${input.now.toISOString()}::timestamptz)`,
           updatedAt: input.now,
         })
         .where(eq(users.id, token.userId))

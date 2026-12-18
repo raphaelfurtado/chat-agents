@@ -18,7 +18,9 @@
     "infra:down": "bun scripts/infra-down.ts",
     "db:migrate": "bun scripts/db-migrate.ts",
     "db:generate": "bun run --cwd apps/api db:generate",
-    "prepare": "lefthook install"
+    "prepare": "lefthook install",
+    "env:setup": "cp .env.example .env.local",
+    "local:setup": "bun i && bun run env:setup && bun run infra:up && bun run db:migrate"
   },
   "devDependencies": {
     "@commitlint/cli": "21.3.0",
