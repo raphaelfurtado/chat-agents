@@ -39,7 +39,7 @@ bunx playwright install chromium
 
 No PowerShell, use `Copy-Item .env.example .env` no lugar de `cp`.
 
-O `.env.example` documenta as variáveis de API, Supabase local e observabilidade. Preencha as chaves do Supabase com os valores exibidos por `bunx supabase status` após subir a infra. Variáveis `VITE_*` usadas pelo cliente devem ficar em `apps/app/.env` (o Vite carrega `.env` a partir da raiz do app).
+O `.env.example` documenta as variáveis de API, Supabase local e observabilidade. **Se você já tem um `.env` de antes da spec `006`**, troque `LOKI_URL`, `TEMPO_URL`, `MIMIR_URL` e `OTEL_EXPORTER_OTLP_ENDPOINT` pelo bloco `OTEL_SERVICE_NAME` / `OTEL_EXPORTER_OTLP_*_ENDPOINT` do `.env.example`; sem essas variáveis, a API roda sem telemetria. Preencha as chaves do Supabase com os valores exibidos por `bunx supabase status` após subir a infra. Variáveis `VITE_*` usadas pelo cliente devem ficar em `apps/app/.env` (o Vite carrega `.env` a partir da raiz do app).
 
 ## Desenvolvimento
 
@@ -79,7 +79,7 @@ bun run infra:down
 ```
 
 - **Stack LGTM** (`docker-compose.yml`):
-  - Grafana: http://localhost:3002 (`admin` / `admin`)
+  - Grafana: http://localhost:3002 (`admin` / `admin` no primeiro acesso), com datasources e o dashboard **Auth** (pasta `chat-agents`) já provisionados
   - Loki: http://localhost:3100
   - Tempo: http://localhost:3200 (OTLP em `4317`/`4318`)
   - Mimir: http://localhost:9009
@@ -88,7 +88,7 @@ bun run infra:down
   - Banco: `postgresql://postgres:postgres@127.0.0.1:54322/postgres`
   - Studio: http://127.0.0.1:54323
 
-As configurações mínimas dos serviços LGTM ficam em `infra/observability/`. As migrações ficam em `supabase/migrations/`.
+As configurações dos serviços LGTM e o provisionamento do Grafana ficam em `infra/observability/`. Com as variáveis `OTEL_*` no `.env`, a API envia traces ao Tempo, métricas ao Mimir e logs ao Loki (ver [Desenvolvimento → Observabilidade](./.docs/DEVELOPMENT.md#observabilidade-o11y)). Depois de mudar algo ali, recrie os serviços com `docker compose up -d --force-recreate grafana mimir tempo`. As migrações ficam em `supabase/migrations/`.
 
 ## Testes
 

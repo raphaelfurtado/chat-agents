@@ -41,3 +41,10 @@ ruler_storage:
 store_gateway:
   sharding_ring:
     replication_factor: 1
+
+# OTLP metric names follow Prometheus conventions (`_total`, `_seconds`), as the dashboards expect.
+limits:
+  otel_metric_suffixes_enabled: true
+  # Writes a 0 sample at each counter start, so increase() also counts the first events of a
+  # series (otherwise a single sign-up in dev would never show on the dashboards).
+  otel_created_timestamp_zero_ingestion_enabled: true

@@ -46,7 +46,7 @@ Scripts disponíveis em `apps/api` e `apps/app`: `dev`, `build`, `lint`, `format
 ## Testes
 
 - **API** (`apps/api`):
-  - Vitest: `src/**/*.spec.ts` (integração `GET /api/v1/health`, `POST /api/v1/auth/sign-up`, `POST /api/v1/auth/confirm-account`, `GET /api/v1/auth/session`, `POST /api/v1/auth/sign-in`, `POST /api/v1/auth/sign-out` (sessão única, inclusive com sign-ins concorrentes), `POST /api/v1/auth/forgot-password` e `POST /api/v1/auth/reset-password` (troca atômica da senha, uso único do token e revogação de sessões) com Supertest + PGlite, e-mail de nova sessão, repositório de tokens de reset, `EmailService` com SDKs simulados, dependências).
+  - Vitest: `src/**/*.spec.ts` (integração `GET /api/v1/health`, `POST /api/v1/auth/sign-up`, `POST /api/v1/auth/confirm-account`, `GET /api/v1/auth/session`, `POST /api/v1/auth/sign-in`, `POST /api/v1/auth/sign-out` (sessão única, inclusive com sign-ins concorrentes), `POST /api/v1/auth/forgot-password` e `POST /api/v1/auth/reset-password` (troca atômica da senha, uso único do token e revogação de sessões) com Supertest + PGlite, e-mail de nova sessão, repositório de tokens de reset, `EmailService` com SDKs simulados, dependências; telemetria: `resolveTelemetryConfig`, `AppLogger` com exportador em memória e `auth-observability.spec.ts`, que executa os seis fluxos de auth com OpenTelemetry em memória e verifica `auth.events` e a ausência de senhas, tokens, cookies e e-mails nos logs e métricas).
   - E2E: `test/**/*.e2e-spec.ts` com Vitest + Supertest (`bun run --cwd apps/api test:e2e`).
 - **App** (`apps/app`):
   - Vitest + Testing Library + jsdom: `src/**/*.{test,spec}.{ts,tsx}` (rotas e proteção de `/app/*`, páginas `/auth/sign-in`, `/auth/sign-up`, `/auth/confirm-account`, `/auth/forgot-password` e `/auth/reset-password` com `fetch` simulado (`src/test/mock-api.ts` responde à checagem de sessão do `AuthLayout`), sign-out e redirecionamento de autenticados em `/auth/*` e importação de `@repo/ui`).
@@ -70,6 +70,21 @@ curl http://localhost:3100/ready        # Loki
 curl http://localhost:3200/ready        # Tempo
 curl http://localhost:9009/ready        # Mimir
 ```
+
+### Smoke de telemetria da API
+
+Com a stack no ar, as variáveis `OTEL_*` do `.env.example` no `.env` e `bun run dev`:
+
+1. Executar fluxos de auth: pelo app em `http://localhost:5173` ou com `curl`, por exemplo um sign-in com senha errada.
+2. No Grafana (`http://localhost:3002`), conferir:
+   - **Connections → Data sources:** Mimir, Loki e Tempo provisionados, e o "Save & test" de cada um passa;
+   - **Dashboards → chat-agents → Auth:** painéis com dados em até 30 s;
+   - **Explore → Tempo:** trace `POST /api/v1/auth/sign-in` de `service.name = chat-agents-api`, com `http.route`; o botão de logs abre os logs do trace;
+   - **Explore → Loki:** `{service_name="chat-agents-api"}` mostra o log (`event`, `context`, `trace_id`), e o `trace_id` abre o trace.
+3. `docker compose stop` (só a LGTM): health e sign-in continuam respondendo igual. Depois, `docker compose start`.
+4. Remover as variáveis `OTEL_EXPORTER_OTLP_*` (ou usar `OTEL_SDK_DISABLED=true`): a API sobe normalmente.
+
+Mudanças em `infra/observability/` são aplicadas com `docker compose up -d --force-recreate grafana mimir tempo`.
 
 Os scripts `infra:up` e `db:migrate` falham com mensagem clara se Docker/daemon ou Supabase CLI não estiverem disponíveis. `infra:up`/`infra:down` exibem avisos e continuam quando apenas um dos serviços está indisponível no `infra:down`.
 

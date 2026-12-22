@@ -1,5 +1,6 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { EmailService } from "../../shared/email/email.service";
+import { AuthMetrics } from "../domain/auth-metrics";
 import { hashToken } from "../domain/confirmation-token";
 import { PasswordHasher } from "../domain/password-hasher";
 import {
@@ -31,6 +32,7 @@ export class ResetPasswordUseCase {
     private readonly resetTokens: PasswordResetTokenRepository,
     @Inject(PasswordHasher) private readonly passwordHasher: PasswordHasher,
     @Inject(EmailService) private readonly emailService: EmailService,
+    @Inject(AuthMetrics) private readonly metrics: AuthMetrics,
   ) {}
 
   /** Returns `false`, changing nothing, when the token is unknown, expired or already used. */
@@ -50,10 +52,12 @@ export class ResetPasswordUseCase {
 
     if (!result) {
       this.logger.warn({ event: "auth.reset_password.invalid_token" });
+      this.metrics.record({ event: "reset_password", outcome: "failure", reason: "invalid_token" });
       return false;
     }
 
     this.logger.log({ event: "auth.reset_password.succeeded", userId: result.userId });
+    this.metrics.record({ event: "reset_password", outcome: "success" });
     this.logger.log({
       event: "auth.session.revoked",
       userId: result.userId,

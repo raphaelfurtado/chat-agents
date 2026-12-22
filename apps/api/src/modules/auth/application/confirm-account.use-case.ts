@@ -1,5 +1,6 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { AccountConfirmationRepository } from "../domain/account-confirmation.repository";
+import { AuthMetrics } from "../domain/auth-metrics";
 import { hashToken } from "../domain/confirmation-token";
 import type { PublicUser } from "../domain/public-user";
 import { issueSessionToken } from "../domain/session-token";
@@ -19,6 +20,7 @@ export class ConfirmAccountUseCase {
   constructor(
     @Inject(AccountConfirmationRepository)
     private readonly confirmations: AccountConfirmationRepository,
+    @Inject(AuthMetrics) private readonly metrics: AuthMetrics,
   ) {}
 
   async execute(confirmationToken: string): Promise<ConfirmAccountResult | null> {
@@ -33,10 +35,16 @@ export class ConfirmAccountUseCase {
 
     if (!confirmed) {
       this.logger.warn({ event: "auth.confirm_account.invalid_token" });
+      this.metrics.record({
+        event: "confirm_account",
+        outcome: "failure",
+        reason: "invalid_token",
+      });
       return null;
     }
 
     this.logger.log({ event: "auth.confirm_account.confirmed", userId: confirmed.user.id });
+    this.metrics.record({ event: "confirm_account", outcome: "success" });
     this.logger.log({
       event: "auth.session.created",
       userId: confirmed.user.id,

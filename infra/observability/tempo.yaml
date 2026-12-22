@@ -16,7 +16,8 @@ ingester:
 
 compactor:
   compaction:
-    block_retention: 1h
+    # Traces stay 24 h locally, so a flow tested in the morning can still be inspected later.
+    block_retention: 24h
 
 storage:
   trace:

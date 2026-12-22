@@ -1,5 +1,6 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { EmailService } from "../../shared/email/email.service";
+import { AuthMetrics } from "../domain/auth-metrics";
 import { issuePasswordResetToken } from "../domain/password-reset-token";
 import { PasswordResetTokenRepository } from "../domain/password-reset-token.repository";
 import { buildPasswordResetEmail } from "./password-reset-email";
@@ -29,6 +30,7 @@ export class RequestPasswordResetUseCase {
     @Inject(PasswordResetTokenRepository)
     private readonly resetTokens: PasswordResetTokenRepository,
     @Inject(EmailService) private readonly emailService: EmailService,
+    @Inject(AuthMetrics) private readonly metrics: AuthMetrics,
   ) {}
 
   /** @param email Already trimmed and lower-cased. */
@@ -43,10 +45,16 @@ export class RequestPasswordResetUseCase {
 
     if (!recipient) {
       this.logger.log({ event: "auth.forgot_password.unknown_email" });
+      this.metrics.record({
+        event: "forgot_password",
+        outcome: "failure",
+        reason: "unknown_email",
+      });
       return;
     }
 
     this.logger.log({ event: "auth.forgot_password.token_issued", userId: recipient.userId });
+    this.metrics.record({ event: "forgot_password", outcome: "success" });
 
     const message = buildPasswordResetEmail({
       to: recipient.email,

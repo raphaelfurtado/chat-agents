@@ -9,7 +9,7 @@ Guia de entrada para qualquer agente de código (ou pessoa) que for trabalhar ne
 - **App:** `apps/app` — React 19 + Vite, porta `5173` (SPA com `react-router`: páginas públicas em `/auth/*`, privadas em `/app/*`; `/` leva a `/app`, que exige sessão), TailwindCSS v4 + base shadcn/ui, TanStack Query/Table/Charts e date-fns.
 - **Idioma:** código, rotas, endpoints e textos de UI em **en-US**; documentação em pt-BR (ver [DEVELOPMENT.md](./DEVELOPMENT.md#idioma-do-código-e-do-produto)).
 - **Pacotes internos:** `@repo/ui` (componentes compartilhados em fonte TS) e `@repo/typescript-config`.
-- **Ferramentas:** OXLint (lint), OXFmt (formatação), Lefthook + lint-staged (hooks), commitlint + Conventional Commits (mensagens de commit), comando `/commit-and-push` do OpenCode (commit + push ao final de cada spec), Vitest/Supertest/Playwright (testes), Docker Compose (stack LGTM) e Supabase CLI (Supabase local).
+- **Ferramentas:** OXLint (lint), OXFmt (formatação), Lefthook + lint-staged (hooks), commitlint + Conventional Commits (mensagens de commit), comando `/commit-and-push` do OpenCode (commit + push ao final de cada spec), Vitest/Supertest/Playwright (testes), Docker Compose (stack LGTM, com Grafana provisionado), OpenTelemetry na API (traces, métricas e logs opcionais via `OTEL_EXPORTER_OTLP_*_ENDPOINT`; ver [DEVELOPMENT.md](./DEVELOPMENT.md#observabilidade-o11y)) e Supabase CLI (Supabase local).
 - O produto e a visão de negócio estão em [BUSINESS.md](./BUSINESS.md); o estado atual e a direção planejada em [ARCHITECTURE.md](./ARCHITECTURE.md).
 
 ## Regras obrigatórias para agentes

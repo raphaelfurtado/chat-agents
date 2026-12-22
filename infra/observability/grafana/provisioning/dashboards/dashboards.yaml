@@ -1,0 +1,13 @@
+# Loads the versioned dashboards in ./json (spec 006-api-observability).
+apiVersion: 1
+
+providers:
+  - name: chat-agents
+    folder: chat-agents
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    updateIntervalSeconds: 30
+    options:
+      path: /etc/grafana/provisioning/dashboards/json
+      foldersFromFilesStructure: false

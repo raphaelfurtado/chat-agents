@@ -1,5 +1,6 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { EmailService } from "../../shared/email/email.service";
+import { AuthMetrics } from "../domain/auth-metrics";
 import { issueConfirmationToken } from "../domain/confirmation-token";
 import { PasswordHasher } from "../domain/password-hasher";
 import { UserRepository } from "../domain/user.repository";
@@ -39,6 +40,7 @@ export class SignUpUseCase {
     @Inject(UserRepository) private readonly users: UserRepository,
     @Inject(PasswordHasher) private readonly passwordHasher: PasswordHasher,
     @Inject(EmailService) private readonly emailService: EmailService,
+    @Inject(AuthMetrics) private readonly metrics: AuthMetrics,
   ) {}
 
   async execute(input: SignUpInput): Promise<void> {
@@ -56,10 +58,16 @@ export class SignUpUseCase {
 
     if (!userId) {
       this.logger.log({ event: "auth.sign_up.email_already_registered" });
+      this.metrics.record({
+        event: "sign_up",
+        outcome: "failure",
+        reason: "email_already_registered",
+      });
       return;
     }
 
     this.logger.log({ event: "auth.sign_up.user_created", userId });
+    this.metrics.record({ event: "sign_up", outcome: "success" });
 
     const message = buildAccountConfirmationEmail({
       to: input.email,

@@ -63,9 +63,29 @@ Regras para módulos da API:
 
 ## Observabilidade (O11y)
 
-- Stack **Grafana LGTM** (Logs, Grafana, Tempo/Traces, Mimir/Metrics) disponível localmente via `docker-compose.yml` (`bun run infra:up`).
-- Endpoints locais documentados em `.env.example`: Grafana `http://localhost:3002`, Loki `http://localhost:3100`, Tempo `http://localhost:3200` (OTLP em `4317`/`4318`), Mimir `http://localhost:9009`.
+- Stack **Grafana LGTM** (Logs, Grafana, Tempo/Traces, Mimir/Metrics) disponível localmente via `docker-compose.yml` (`bun run infra:up`). Grafana em `http://localhost:3002`, com datasources e o dashboard "Auth" já provisionados.
+- A API exporta com **OpenTelemetry** (ADR 0009):
+  - traces ao Tempo, métricas ao Mimir e logs ao Loki;
+  - cada sinal só é ligado se a variável dele estiver no `.env`: `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT`, `OTEL_EXPORTER_OTLP_METRICS_ENDPOINT`, `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT` (valores locais no `.env.example`);
+  - `OTEL_SDK_DISABLED=true` desliga tudo, e sem a stack no ar a API funciona normalmente.
 - Desde o dia zero, novos fluxos devem emitir logs e ser integráveis à observabilidade.
+
+### Como instrumentar um fluxo novo
+
+- **Logs:** use `new Logger(<NomeDaClasse>.name)` do Nest com mensagens estruturadas, por exemplo `this.logger.warn({ event: "auth.sign_in.failed", reason: "invalid_credentials" })`.
+  - O `AppLogger` (`modules/shared/telemetry/app-logger.ts`) imprime no console e exporta ao Loki.
+  - `event` vira o corpo do log; os demais campos viram metadados estruturados; `trace_id`/`span_id` entram sozinhos.
+  - Siga o padrão `<domínio>.<fluxo>.<resultado>` para `event`.
+- **Métricas de negócio:** crie uma porta no `domain/` do módulo (como `auth/domain/auth-metrics.ts`), com os valores possíveis como união de tipos fechada.
+  - Implemente-a em `infrastructure/` com `metrics.getMeter("chat-agents-api")` do `@opentelemetry/api`; sem provider registrado, é um no-op.
+  - Nos testes, troque a porta por um falso ou use `MeterProvider` + `InMemoryMetricExporter` (exemplo em `auth/auth-observability.spec.ts`).
+  - No Mimir, um contador `x.y` vira `x_y_total`, e um histograma em segundos vira `x_y_seconds_*`.
+- **Atributos permitidos:**
+  - labels de métrica só com valores de cardinalidade baixa e fixa (nunca ids, e-mail, token ou URL com parâmetros);
+  - logs podem ter ids internos (`userId`, `sessionId`), nunca senha, hash, tokens, cookies, corpo de requisição ou e-mail;
+  - o `AppLogger` descarta chaves como `password`, `token`, `secret`, `cookie`, `authorization` e `email` e mascara e-mails, mas não conte com isso.
+- **Spans HTTP:** já são automáticos (instrumentações HTTP e Express, com `http.route`). Spans de banco ainda não existem: o driver `postgres` não tem instrumentação automática.
+- **Dashboards:** versione o JSON em `infra/observability/grafana/provisioning/dashboards/json/`, usando os `uid` fixos `mimir`, `loki` e `tempo`.
 
 ## UI
 

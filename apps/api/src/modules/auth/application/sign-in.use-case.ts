@@ -1,5 +1,6 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { EmailService } from "../../shared/email/email.service";
+import { AuthMetrics } from "../domain/auth-metrics";
 import { PasswordHasher } from "../domain/password-hasher";
 import type { PublicUser } from "../domain/public-user";
 import { SessionRepository } from "../domain/session.repository";
@@ -38,6 +39,7 @@ export class SignInUseCase {
     @Inject(PasswordHasher) private readonly passwordHasher: PasswordHasher,
     @Inject(SessionRepository) private readonly sessions: SessionRepository,
     @Inject(EmailService) private readonly emailService: EmailService,
+    @Inject(AuthMetrics) private readonly metrics: AuthMetrics,
   ) {}
 
   async execute(input: SignInInput): Promise<SignInResult> {
@@ -50,6 +52,7 @@ export class SignInUseCase {
 
     if (!account || !passwordMatches) {
       this.logger.warn({ event: "auth.sign_in.failed", reason: "invalid_credentials" });
+      this.metrics.record({ event: "sign_in", outcome: "failure", reason: "invalid_credentials" });
       return { status: "invalid_credentials" };
     }
 
@@ -59,6 +62,7 @@ export class SignInUseCase {
         reason: "unconfirmed",
         userId: account.user.id,
       });
+      this.metrics.record({ event: "sign_in", outcome: "failure", reason: "unconfirmed" });
       return { status: "unconfirmed" };
     }
 
@@ -79,6 +83,7 @@ export class SignInUseCase {
     }
     this.logger.log({ event: "auth.session.created", userId: account.user.id, sessionId });
     this.logger.log({ event: "auth.sign_in.succeeded", userId: account.user.id, sessionId });
+    this.metrics.record({ event: "sign_in", outcome: "success" });
 
     this.sendNewSessionEmail(account.user, now, input.userAgent);
 
