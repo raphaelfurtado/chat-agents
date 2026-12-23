@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "grafana": {
+      "type": "stdio",
+      "command": "bun",
+      "args": ["scripts/mcp-grafana.ts"]
+    }
+  }
+}

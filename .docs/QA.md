@@ -18,6 +18,7 @@ Checklist de qualidade obrigatório para qualquer mudança de código. Use os co
 | `bun run infra:down`  | Derruba a stack LGTM (`docker compose down`) e o Supabase local (`supabase stop`)                   |
 | `bun run db:generate` | Gera uma migração SQL a partir do schema Drizzle em `supabase/migrations/` (`drizzle-kit generate`) |
 | `bun run db:migrate`  | Aplica migrações pendentes no banco local do Supabase (`supabase migration up --local`)             |
+| `bun run load:test`   | Roda os testes de carga da API com k6 (ver [Testes de carga](#testes-de-carga))                     |
 
 ### Rodar por workspace
 
@@ -78,7 +79,9 @@ Com a stack no ar, as variáveis `OTEL_*` do `.env.example` no `.env` e `bun run
 1. Executar fluxos de auth: pelo app em `http://localhost:5173` ou com `curl`, por exemplo um sign-in com senha errada.
 2. No Grafana (`http://localhost:3002`), conferir:
    - **Connections → Data sources:** Mimir, Loki e Tempo provisionados, e o "Save & test" de cada um passa;
+   - **Dashboards → chat-agents → API Overview:** "API status" em UP, endpoints, queries e logs com dados em até 30 s;
    - **Dashboards → chat-agents → Auth:** painéis com dados em até 30 s;
+   - **Alerting → Alert rules → chat-agents:** oito regras sem erro; parar a API faz "API down" disparar em cerca de 3 min;
    - **Explore → Tempo:** trace `POST /api/v1/auth/sign-in` de `service.name = chat-agents-api`, com `http.route`; o botão de logs abre os logs do trace;
    - **Explore → Loki:** `{service_name="chat-agents-api"}` mostra o log (`event`, `context`, `trace_id`), e o `trace_id` abre o trace.
 3. `docker compose stop` (só a LGTM): health e sign-in continuam respondendo igual. Depois, `docker compose start`.
@@ -87,6 +90,26 @@ Com a stack no ar, as variáveis `OTEL_*` do `.env.example` no `.env` e `bun run
 Mudanças em `infra/observability/` são aplicadas com `docker compose up -d --force-recreate grafana mimir tempo`.
 
 Os scripts `infra:up` e `db:migrate` falham com mensagem clara se Docker/daemon ou Supabase CLI não estiverem disponíveis. `infra:up`/`infra:down` exibem avisos e continuam quando apenas um dos serviços está indisponível no `infra:down`.
+
+## Testes de carga
+
+Com `bun run infra:up` no ar e as variáveis `OTEL_*` no `.env`:
+
+```bash
+bun run load:test smoke    # ~1 min: todos os endpoints respondem como esperado
+bun run load:test          # perfil load, ~7 min: tráfego normal com um pico; falha se passar dos limites
+bun run load:test stress   # ~6 min: sobe até passar da capacidade de uma instância e volta
+bun run load:test soak     # ~31 min: carga moderada e longa, para encher os dashboards
+```
+
+- **Isolamento:** o comando sobe uma segunda API na porta 3010 e a encerra no fim; a do `bun run dev` pode continuar no ar. Os e-mails vão para um servidor falso (porta 3011), nunca para o Mailtrap.
+- **Dados:** as contas `@k6.chat-agents.test` são apagadas do banco local no fim (`--keep-data` as mantém). Métricas, logs e traces ficam na stack LGTM.
+- **Falhas simuladas:** 2% dos e-mails falham de propósito, para alimentar "Failed emails" (`--email-failure-rate 0` desliga).
+- **Alertas:** é esperado que "Emails failing" e "Many failed sign-ins" disparem; no `stress`, também os de latência.
+- **Só a carga nos gráficos:** no Explore, filtre por `instance="load-test"`.
+- **Resultado:** o k6 imprime o resumo por endpoint, e a saída é diferente de 0 se algum limite falhar. O log da API fica em `load/results/api.log`.
+- **Limite conhecido:** hoje o perfil `load` falha no pico, porque o bcrypt satura com cerca de 5 hashes por segundo (ADR 0011). É um resultado real, não defeito do teste.
+- **Cenários** (`load/k6/main.js`): `journey` (ciclo completo de uma conta), `browse` (health e sessão, em taxa alta) e `rejected` (4xx esperados). As taxas de cada perfil ficam em `load/k6/profiles.js`.
 
 ## Hooks de Git
 

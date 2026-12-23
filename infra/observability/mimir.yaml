@@ -48,3 +48,8 @@ limits:
   # Writes a 0 sample at each counter start, so increase() also counts the first events of a
   # series (otherwise a single sign-up in dev would never show on the dashboards).
   otel_created_timestamp_zero_ingestion_enabled: true
+
+# The "API Overview" dashboard sends dozens of queries at once; the default queue of 100 makes
+# Mimir answer 429 when it is open in more than one tab.
+query_scheduler:
+  max_outstanding_requests_per_tenant: 1000

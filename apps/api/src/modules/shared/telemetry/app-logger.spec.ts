@@ -106,6 +106,33 @@ describe("AppLogger", () => {
     expect(attributes.reason).toBe("Rejected recipient [email]");
   });
 
+  it("masks emails in the message of a stack and keeps its frames", async () => {
+    const frame = "\n    at run (C:/node_modules/.bun/@nestjs+core@12.7.2/router.js:6:17)";
+    logger.error("Failed", `Error: no user ada@example.com${frame}`, "ExceptionsHandler");
+
+    expect((await records())[0]?.attributes["exception.stacktrace"]).toBe(
+      `Error: no user [email]${frame}`,
+    );
+  });
+
+  it("drops the query values that Drizzle puts in error messages and stacks", async () => {
+    const message =
+      'Failed query: insert into "users" values ($1, $2)\nparams: ada@example.com,Ada\nLovelace,$2b$hash';
+    logger.error(message, `Error: ${message}\n    at repository.ts:1:1`, "ExceptionsHandler");
+    const cause = Object.assign(new Error("Key (email)=(ada@example.com)"), { code: "23505" });
+    logger.error(new Error(message, { cause }), undefined, "ExceptionsHandler");
+
+    const exported = await records();
+    const redacted = 'Failed query: insert into "users" values ($1, $2)\nparams: [redacted]';
+    expect(exported.map((record) => record.body)).toEqual([redacted, redacted]);
+    expect(exported[0]?.attributes["exception.stacktrace"]).toBe(
+      `Error: ${redacted}\n    at repository.ts:1:1`,
+    );
+    expect(exported[1]?.attributes["exception.cause"]).toBe("23505");
+    expect(exported[1]?.attributes["exception.stacktrace"]).toContain(redacted);
+    expect(JSON.stringify(exported[1]?.attributes)).not.toMatch(/ada@|Lovelace|hash/);
+  });
+
   it("links the record to the active span", async () => {
     const span = tracerProvider.getTracer("test").startSpan("request");
 

@@ -7,11 +7,13 @@ import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
 import { type Instrumentation, registerInstrumentations } from "@opentelemetry/instrumentation";
 import { ExpressInstrumentation, ExpressLayerType } from "@opentelemetry/instrumentation-express";
 import { HttpInstrumentation } from "@opentelemetry/instrumentation-http";
-import { resourceFromAttributes } from "@opentelemetry/resources";
+import { detectResources, envDetector, resourceFromAttributes } from "@opentelemetry/resources";
 import { BatchLogRecordProcessor, LoggerProvider } from "@opentelemetry/sdk-logs";
 import { MeterProvider, PeriodicExportingMetricReader } from "@opentelemetry/sdk-metrics";
 import { BatchSpanProcessor, TracerProvider } from "@opentelemetry/sdk-trace";
 import { ATTR_SERVICE_NAME } from "@opentelemetry/semantic-conventions";
+import { startDatabaseTelemetry } from "./database-telemetry";
+import { startRuntimeMetrics } from "./runtime-metrics";
 import type { TelemetryConfig } from "./telemetry-config";
 
 /** Longest wait for the last batches when the process stops, so a down stack never hangs it. */
@@ -34,7 +36,11 @@ export type Telemetry = {
  * silent by default.
  */
 export function startTelemetry(config: TelemetryConfig): Telemetry {
-  const resource = resourceFromAttributes({ [ATTR_SERVICE_NAME]: config.serviceName });
+  // `OTEL_RESOURCE_ATTRIBUTES` tells instances apart (`service.instance.id`) when more than one
+  // process exports under the same service name; otherwise their metric series would collide.
+  const resource = detectResources({ detectors: [envDetector] }).merge(
+    resourceFromAttributes({ [ATTR_SERVICE_NAME]: config.serviceName }),
+  );
   const providers: Shutdownable[] = [];
 
   context.setGlobalContextManager(new AsyncLocalStorageContextManager().enable());
@@ -85,11 +91,18 @@ export function startTelemetry(config: TelemetryConfig): Telemetry {
     config.tracesEndpoint || config.metricsEndpoint
       ? registerInstrumentations({ instrumentations: httpInstrumentations() })
       : () => undefined;
+  const stopDatabaseTelemetry =
+    config.tracesEndpoint || config.metricsEndpoint ? startDatabaseTelemetry() : () => undefined;
+  const stopRuntimeMetrics = config.metricsEndpoint ? startRuntimeMetrics() : () => undefined;
 
   return {
     async shutdown() {
       disableInstrumentations();
-      const stopAll = Promise.allSettled(providers.map((provider) => provider.shutdown()));
+      stopDatabaseTelemetry();
+      // The last flush still reads the runtime gauges, so their monitor stops after it.
+      const stopAll = Promise.allSettled(providers.map((provider) => provider.shutdown())).finally(
+        stopRuntimeMetrics,
+      );
       const timeout = new Promise<void>((resolve) => {
         setTimeout(resolve, SHUTDOWN_TIMEOUT_MILLIS).unref();
       });

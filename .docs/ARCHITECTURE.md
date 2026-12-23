@@ -37,8 +37,9 @@ chat-agents/
 ├─ packages/
 │  ├─ ui/                        # @repo/ui — componentes React (fonte TS)
 │  └─ typescript-config/         # @repo/typescript-config
-├─ infra/observability/          # loki.yaml, tempo.yaml, mimir.yaml, grafana/provisioning/ (datasources + dashboard "Auth")
-├─ scripts/                      # infra-up.ts, infra-down.ts, db-migrate.ts
+├─ infra/observability/          # loki.yaml, tempo.yaml, mimir.yaml, grafana/provisioning/ (datasources, dashboards e alertas)
+├─ load/                         # testes de carga: cenários do k6 (k6/) e preload que desvia os e-mails
+├─ scripts/                      # infra-up.ts, infra-down.ts, db-migrate.ts, load-test.ts
 ├─ supabase/                     # config.toml, migrations/ (SQL gerado pelo drizzle-kit + meta/)
 ├─ docker-compose.yml            # stack LGTM (Grafana, Loki, Tempo, Mimir)
 ├─ .docs/                        # documentação do projeto
@@ -107,12 +108,12 @@ chat-agents/
 ### Infraestrutura local
 
 - **LGTM** (`docker-compose.yml` + `infra/observability/`):
-  - Grafana `13.3.3` em `http://localhost:3002` (mapeada para `3000`), volume `grafana-data`. Datasources Mimir/Loki/Tempo (`uid` `mimir`, `loki`, `tempo`) e o dashboard "Auth" são provisionados a cada start a partir de `infra/observability/grafana/provisioning/`.
+  - Grafana `13.3.3` em `http://localhost:3002` (mapeada para `3000`), volume `grafana-data`. Datasources Mimir/Loki/Tempo (`uid` `mimir`, `loki`, `tempo`) os dashboards "API Overview" e "Auth" e as regras de alerta são provisionados a cada start a partir de `infra/observability/grafana/provisioning/`.
   - Loki `3.7.11` em `http://localhost:3100` (OTLP em `/otlp/v1/logs`), volume `loki-data`, config `loki.yaml`.
   - Tempo `2.10.11` em `http://localhost:3200`, OTLP em `4317`/`4318`, retenção de 24 h, volume `tempo-data`, config `tempo.yaml`.
   - Mimir `3.2.7` em `http://localhost:9009` (OTLP em `/otlp/v1/metrics`, nomes com sufixos Prometheus e amostra zero no início das séries), volume `mimir-data`, config `mimir.yaml`.
 - **Supabase local** (`supabase/config.toml`, gerado pela Supabase CLI): API/DB/Studio nas portas padrão `54321`/`54322`/`54323`, Mailpit em `54324`; migrações em `supabase/migrations/`.
-- **Scripts**: `bun run infra:up`, `bun run infra:down`, `bun run db:generate`, `bun run db:migrate`.
+- **Scripts**: `bun run infra:up`, `bun run infra:down`, `bun run db:generate`, `bun run db:migrate`, `bun run load:test` (k6 `2.4.0` pela imagem Docker; ver [QA.md](./QA.md#testes-de-carga) e ADR 0011).
 
 ### Convenções da API e do app
 
@@ -126,7 +127,7 @@ chat-agents/
 
 ### Decisões arquiteturais
 
-Registradas em [`./.adrs/`](../.adrs/): fundação em [`0001-fundacao.md`](../.adrs/0001-fundacao.md); convenções de API, dados, e-mail e rotas do app em [`0004-auth-sign-up.md`](../.adrs/0004-auth-sign-up.md); sessão, confirmação de conta e área privada em [`0005-002-auth-confirm-account.md`](../.adrs/0005-002-auth-confirm-account.md); tokens de reset de senha em [`0007-004-auth-forgot-password.md`](../.adrs/0007-004-auth-forgot-password.md); redefinição de senha em [`0008-005-auth-reset-password.md`](../.adrs/0008-005-auth-reset-password.md); sign-in, sessão única e sign-out em [`0006-003-auth-sign-in.md`](../.adrs/0006-003-auth-sign-in.md); observabilidade da API (OpenTelemetry + LGTM) em [`0009-006-api-observability.md`](../.adrs/0009-006-api-observability.md).
+Registradas em [`./.adrs/`](../.adrs/): fundação em [`0001-fundacao.md`](../.adrs/0001-fundacao.md); convenções de API, dados, e-mail e rotas do app em [`0004-auth-sign-up.md`](../.adrs/0004-auth-sign-up.md); sessão, confirmação de conta e área privada em [`0005-002-auth-confirm-account.md`](../.adrs/0005-002-auth-confirm-account.md); tokens de reset de senha em [`0007-004-auth-forgot-password.md`](../.adrs/0007-004-auth-forgot-password.md); redefinição de senha em [`0008-005-auth-reset-password.md`](../.adrs/0008-005-auth-reset-password.md); sign-in, sessão única e sign-out em [`0006-003-auth-sign-in.md`](../.adrs/0006-003-auth-sign-in.md); observabilidade da API (OpenTelemetry + LGTM) em [`0009-006-api-observability.md`](../.adrs/0009-006-api-observability.md); dashboard geral, telemetria de banco e runtime e alertas em [`0010-007-api-dashboard.md`](../.adrs/0010-007-api-dashboard.md).
 
 ## Direção planejada
 
@@ -134,5 +135,5 @@ Registradas em [`./.adrs/`](../.adrs/): fundação em [`0001-fundacao.md`](../.a
 - **Front-end**: telas de produto na área privada `/app/*` no `apps/app`, consumindo `@repo/ui` e as bases de Tailwind/shadcn.
 - **Produto**: concluir a autenticação (specs `002` a `005` em `.specs/`) e implementar experts, conectores e demandas em specs próprias.
 - **Banco de dados**: PostgreSQL via Supabase, com migrações versionadas em `supabase/migrations/`.
-- **Observabilidade**: a API já exporta traces, métricas e logs (spec `006`); próximos passos previstos são spans de banco, telemetria do front-end e alertas, em specs próprias.
+- **Observabilidade**: a API já exporta traces, métricas e logs (spec `006`); com dashboard geral, telemetria de banco e alertas (ADR 0010); próximos passos previstos são telemetria do front-end e notificação dos alertas, em specs próprias.
 - **Deploy e CI/CD**: fora do escopo desta fundação; definir em spec futura (alvo previsto: Vercel + Supabase gerenciado).

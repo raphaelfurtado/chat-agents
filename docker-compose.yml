@@ -13,9 +13,10 @@ services:
       GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
     volumes:
       - grafana-data:/var/lib/grafana
-      # Datasources (Loki, Tempo, Mimir) and dashboards provisioned on every start.
+      # Datasources (Loki, Tempo, Mimir), dashboards and alerts provisioned on every start.
       - ./infra/observability/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
       - ./infra/observability/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./infra/observability/grafana/provisioning/alerting:/etc/grafana/provisioning/alerting:ro
     restart: unless-stopped
 
   loki:

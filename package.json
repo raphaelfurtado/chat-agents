@@ -8,9 +8,9 @@
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev",
-    "lint": "turbo run lint && oxlint scripts",
+    "lint": "turbo run lint && oxlint scripts load",
     "format": "turbo run format && oxfmt .",
-    "codes:fix": "turbo run codes:fix && oxlint --fix scripts && oxfmt .",
+    "codes:fix": "turbo run codes:fix && oxlint --fix scripts load && oxfmt .",
     "types:check": "turbo run types:check && tsc --noEmit -p tsconfig.json",
     "test": "turbo run test",
     "test:e2e": "turbo run test:e2e",
@@ -18,6 +18,7 @@
     "infra:down": "bun scripts/infra-down.ts",
     "db:migrate": "bun scripts/db-migrate.ts",
     "db:generate": "bun run --cwd apps/api db:generate",
+    "load:test": "bun scripts/load-test.ts",
     "prepare": "lefthook install",
     "env:setup": "cp .env.example .env.local",
     "local:setup": "bun i && bun run env:setup && bun run infra:up && bun run db:migrate"

@@ -21,7 +21,7 @@ apps/api/src/
 │  │  ├─ domain/          # entidades e serviços de domínio
 │  │  ├─ application/     # casos de uso
 │  │  ├─ infrastructure/  # implementações concretas (repositórios, eventos, filas)
-│  │  └─ interface/       # endpoints HTTP, requests/handlers
+│  │  └─ interface/       # um request handler por endpoint, schemas de entrada, guards
 │  └─ shared/             # código e lógica compartilhados entre domínios
 ```
 
@@ -37,6 +37,10 @@ Estado atual: `apps/api` tem os módulos `health` e `auth` (sign-up, confirmaç�
 
 Regras para módulos da API:
 
+- **Hexagonal:** as dependências apontam para dentro. `domain` não importa framework nem outra camada; `application` só conhece `domain`; `infrastructure` implementa as portas de `domain`; `interface` nunca importa `infrastructure`. Só o `*.module.ts` liga portas a implementações.
+- **Um use case por fluxo:** `application/<flow>.use-case.ts`, classe `<Flow>UseCase` com `execute()`, sem nada de HTTP.
+- **Um request handler por endpoint:** `interface/<flow>.handler.ts`, classe `<Flow>Handler` com `handle()` e uma única rota. Handler e use case são 1:1, inclusive em endpoints triviais.
+- O código anterior ao ADR 0012 ainda usa controllers. Para achar e corrigir os desvios, use a skill `refactor-slices`; o padrão completo está em `.claude/skills/refactor-slices/references/architecture.md`, e `node .claude/skills/refactor-slices/scripts/check-slices.mjs` o verifica.
 - Dependências injetadas com `@Inject(Token)` explícito no construtor; portas de domínio são classes abstratas (ex.: `UserRepository`, `PasswordHasher`) ligadas às implementações no módulo (`{ provide: UserRepository, useClass: DrizzleUserRepository }`).
 - Acesso a dados só pelo Drizzle (`DatabaseService`), com o schema em `modules/<domínio>/infrastructure/*.schema.ts` e migrações geradas por `bun run db:generate`.
 - Validação de entrada com `zod` e `ZodValidationPipe` (`400` com `{ statusCode, message: "Validation failed", errors: { campo: [mensagem] } }`).
@@ -63,11 +67,12 @@ Regras para módulos da API:
 
 ## Observabilidade (O11y)
 
-- Stack **Grafana LGTM** (Logs, Grafana, Tempo/Traces, Mimir/Metrics) disponível localmente via `docker-compose.yml` (`bun run infra:up`). Grafana em `http://localhost:3002`, com datasources e o dashboard "Auth" já provisionados.
+- Stack **Grafana LGTM** (Logs, Grafana, Tempo/Traces, Mimir/Metrics) disponível localmente via `docker-compose.yml` (`bun run infra:up`). Grafana em `http://localhost:3002`, com datasources, os dashboards "API Overview" (visão geral) e "Auth" e os alertas já provisionados.
 - A API exporta com **OpenTelemetry** (ADR 0009):
   - traces ao Tempo, métricas ao Mimir e logs ao Loki;
   - cada sinal só é ligado se a variável dele estiver no `.env`: `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT`, `OTEL_EXPORTER_OTLP_METRICS_ENDPOINT`, `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT` (valores locais no `.env.example`);
   - `OTEL_SDK_DISABLED=true` desliga tudo, e sem a stack no ar a API funciona normalmente.
+  - `OTEL_RESOURCE_ATTRIBUTES=service.instance.id=<nome>` é obrigatório quando mais de um processo da API exporta ao mesmo tempo, senão as métricas colidem.
 - Desde o dia zero, novos fluxos devem emitir logs e ser integráveis à observabilidade.
 
 ### Como instrumentar um fluxo novo
@@ -84,8 +89,11 @@ Regras para módulos da API:
   - labels de métrica só com valores de cardinalidade baixa e fixa (nunca ids, e-mail, token ou URL com parâmetros);
   - logs podem ter ids internos (`userId`, `sessionId`), nunca senha, hash, tokens, cookies, corpo de requisição ou e-mail;
   - o `AppLogger` descarta chaves como `password`, `token`, `secret`, `cookie`, `authorization` e `email` e mascara e-mails, mas não conte com isso.
-- **Spans HTTP:** já são automáticos (instrumentações HTTP e Express, com `http.route`). Spans de banco ainda não existem: o driver `postgres` não tem instrumentação automática.
-- **Dashboards:** versione o JSON em `infra/observability/grafana/provisioning/dashboards/json/`, usando os `uid` fixos `mimir`, `loki` e `tempo`.
+- **Spans HTTP:** já são automáticos (instrumentações HTTP e Express, com `http.route`).
+- **Banco e runtime:** também automáticos (`database-telemetry.ts` e `runtime-metrics.ts`, ADR 0010). Toda query feita pelo `DatabaseService` gera span e métrica, por operação e tabela, sem os valores.
+- **Carga:** todo endpoint novo entra em `ENDPOINTS` (`load/k6/api.js`) e em um cenário de `load/k6/main.js`.
+- **Dashboards:** versione o JSON em `infra/observability/grafana/provisioning/dashboards/json/`, usando os `uid` fixos `mimir`, `loki` e `tempo`. Em gráficos de barras com total, use `increase(...[$__interval])` com `interval` mínimo de `1m`; com `$__rate_interval` as janelas se sobrepõem e o total fica inflado.
+- **Alertas:** ficam em `infra/observability/grafana/provisioning/alerting/api.yaml` e só são recarregados ao reiniciar o Grafana.
 
 ## UI
 

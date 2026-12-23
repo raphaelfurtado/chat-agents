@@ -1,0 +1,256 @@
+# Alert rules of the API, listed on the "API Overview" dashboard (ADR 0010).
+# No contact point is set up, so they only show in Grafana. Every rule treats "no data" as OK,
+# because an idle API has no samples; "API down" turns missing data into 0 by itself.
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: api
+    folder: chat-agents
+    interval: 30s
+    rules:
+      - uid: api-down
+        title: "API down"
+        condition: B
+        for: 1m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: critical
+          service: chat-agents-api
+        annotations:
+          summary: "The API stopped exporting metrics."
+          description: "It is stopped, crashed, or cannot reach Mimir. Check the process and its last logs."
+          __dashboardUid__: chat-agents-api
+          __panelId__: "2"
+        data:
+          - refId: A
+            datasourceUid: mimir
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: A
+              expr: 'count(last_over_time(process_uptime_seconds{job="chat-agents-api"}[2m])) or vector(0)'
+              instant: true
+              range: false
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: lt, params: [1] }
+      - uid: api-5xx
+        title: "5xx responses above 5%"
+        condition: B
+        for: 1m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: critical
+          service: chat-agents-api
+        annotations:
+          summary: "More than 5% of the requests of the last 5 minutes failed with a 5xx."
+          description: 'See "Error logs" and "Requests that failed (5xx)".'
+          __dashboardUid__: chat-agents-api
+          __panelId__: "19"
+        data:
+          - refId: A
+            datasourceUid: mimir
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: A
+              expr: '(sum(increase(http_server_request_duration_seconds_count{job="chat-agents-api", http_response_status_code=~"5.."}[5m])) or vector(0)) / (sum(increase(http_server_request_duration_seconds_count{job="chat-agents-api"}[5m])) > 0)'
+              instant: true
+              range: false
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0.05] }
+      - uid: api-latency
+        title: "p95 latency above 2 s"
+        condition: B
+        for: 5m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: warning
+          service: chat-agents-api
+        annotations:
+          summary: "The p95 latency has been above 2 s for 5 minutes."
+          description: 'See "p95 latency by endpoint" and "Slow requests".'
+          __dashboardUid__: chat-agents-api
+          __panelId__: "15"
+        data:
+          - refId: A
+            datasourceUid: mimir
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: A
+              expr: 'histogram_quantile(0.95, sum by (le) (rate(http_server_request_duration_seconds_bucket{job="chat-agents-api"}[5m])))'
+              instant: true
+              range: false
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [2] }
+      - uid: db-errors
+        title: "Database errors"
+        condition: B
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: critical
+          service: chat-agents-api
+        annotations:
+          summary: "Queries or connections failed in the last 5 minutes."
+          description: 'See "Query errors by code". Constraint violations are not counted.'
+          __dashboardUid__: chat-agents-api
+          __panelId__: "32"
+        data:
+          - refId: A
+            datasourceUid: mimir
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: A
+              expr: '(sum(increase(db_client_operation_duration_seconds_count{job="chat-agents-api", error_type!="", error_type!~"23.*"}[5m])) or vector(0)) + (sum(increase(db_client_transactions_total{job="chat-agents-api", outcome="error"}[5m])) or vector(0))'
+              instant: true
+              range: false
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+      - uid: db-latency
+        title: "Query p95 above 500 ms"
+        condition: B
+        for: 5m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: warning
+          service: chat-agents-api
+        annotations:
+          summary: "The p95 of the database queries has been above 500 ms for 5 minutes."
+          description: 'See "Slow queries".'
+          __dashboardUid__: chat-agents-api
+          __panelId__: "31"
+        data:
+          - refId: A
+            datasourceUid: mimir
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: A
+              expr: 'histogram_quantile(0.95, sum by (le) (rate(db_client_operation_duration_seconds_bucket{job="chat-agents-api", db_operation_name=~"SELECT|INSERT|UPDATE|DELETE"}[5m])))'
+              instant: true
+              range: false
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0.5] }
+      - uid: email-failed
+        title: "Emails failing"
+        condition: B
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: warning
+          service: chat-agents-api
+        annotations:
+          summary: "The email provider rejected messages in the last 5 minutes."
+          description: 'People may not get confirmation or password reset links. Search "email.failed" in "API logs".'
+        data:
+          - refId: A
+            datasourceUid: loki
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: A
+              expr: 'sum(count_over_time({service_name="chat-agents-api"} | event="email.failed" [5m]))'
+              queryType: instant
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+      - uid: auth-bruteforce
+        title: "Many failed sign-ins"
+        condition: B
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: warning
+          service: chat-agents-api
+        annotations:
+          summary: "More than 20 sign-ins with wrong credentials in 5 minutes."
+          description: "It can be a brute-force attempt."
+          __dashboardUid__: chat-agents-api
+          __panelId__: "38"
+        data:
+          - refId: A
+            datasourceUid: mimir
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: A
+              expr: 'sum(increase(auth_events_total{job="chat-agents-api", event="sign_in", reason="invalid_credentials"}[5m]))'
+              instant: true
+              range: false
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [20] }
+      - uid: event-loop
+        title: "Event loop blocked"
+        condition: B
+        for: 5m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: warning
+          service: chat-agents-api
+        annotations:
+          summary: "The p99 of the event loop delay has been above 200 ms for 5 minutes."
+          description: 'Synchronous work is delaying every request. See "Runtime".'
+          __dashboardUid__: chat-agents-api
+          __panelId__: "45"
+        data:
+          - refId: A
+            datasourceUid: mimir
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: A
+              expr: 'max(nodejs_eventloop_delay_p99_seconds{job="chat-agents-api"})'
+              instant: true
+              range: false
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0.2] }

@@ -13,7 +13,8 @@ chat-agents/
 │  ├─ ui/                   # @repo/ui — componentes React compartilhados
 │  └─ typescript-config/    # @repo/typescript-config — configs TS estritas
 ├─ infra/observability/     # configs mínimas da stack LGTM (Loki, Tempo, Mimir)
-├─ scripts/                 # scripts de infraestrutura (infra:up/down, db:migrate)
+├─ load/                    # testes de carga da API (k6)
+├─ scripts/                 # scripts de infraestrutura (infra:up/down, db:migrate, load:test)
 ├─ supabase/                # config.toml e migrações do Supabase local
 ├─ docker-compose.yml       # stack LGTM (Grafana, Loki, Tempo, Mimir)
 ├─ .docs/                   # documentação do projeto
@@ -67,6 +68,7 @@ bun run dev --filter=app       # sobe apenas o app
 | `bun run infra:up`    | Sobe a stack LGTM (`docker compose up -d`) e o Supabase local          |
 | `bun run infra:down`  | Derruba a stack LGTM (`docker compose down`) e o Supabase local        |
 | `bun run db:migrate`  | Aplica migrações pendentes no banco local do Supabase (`migration up`) |
+| `bun run load:test`   | Roda os testes de carga da API com k6 (ver QA)                         |
 
 Também é possível rodar por workspace, por exemplo `bun run --cwd apps/api test` ou `bunx turbo run lint --filter=app`.
 
@@ -79,7 +81,7 @@ bun run infra:down
 ```
 
 - **Stack LGTM** (`docker-compose.yml`):
-  - Grafana: http://localhost:3002 (`admin` / `admin` no primeiro acesso), com datasources e o dashboard **Auth** (pasta `chat-agents`) já provisionados
+  - Grafana: http://localhost:3002 (`admin` / `admin` no primeiro acesso), com datasources, os dashboards **API Overview** e **Auth** (pasta `chat-agents`) e os alertas já provisionados
   - Loki: http://localhost:3100
   - Tempo: http://localhost:3200 (OTLP em `4317`/`4318`)
   - Mimir: http://localhost:9009
@@ -87,6 +89,18 @@ bun run infra:down
   - API: http://127.0.0.1:54321
   - Banco: `postgresql://postgres:postgres@127.0.0.1:54322/postgres`
   - Studio: http://127.0.0.1:54323
+
+### MCP do Grafana
+
+O `.mcp.json` registra o MCP do Grafana para o Claude Code, em modo somente leitura. Cada dev usa o token do próprio Grafana local:
+
+1. Com a infra no ar, abra http://localhost:3002, vá em **Administration → Users and access → Service accounts** e crie uma service account com papel **Viewer**.
+2. Gere um token e coloque-o em `GRAFANA_SERVICE_ACCOUNT_TOKEN` no `.env`.
+3. Reinicie o Claude Code na raiz do projeto e aprove o servidor `grafana`.
+
+O `scripts/mcp-grafana.ts` lê o `.env` e repassa ao container só a URL e o token. Se o volume `grafana-data` for apagado, gere um token novo.
+
+### Configuração dos serviços
 
 As configurações dos serviços LGTM e o provisionamento do Grafana ficam em `infra/observability/`. Com as variáveis `OTEL_*` no `.env`, a API envia traces ao Tempo, métricas ao Mimir e logs ao Loki (ver [Desenvolvimento → Observabilidade](./.docs/DEVELOPMENT.md#observabilidade-o11y)). Depois de mudar algo ali, recrie os serviços com `docker compose up -d --force-recreate grafana mimir tempo`. As migrações ficam em `supabase/migrations/`.
 
