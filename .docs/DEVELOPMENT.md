@@ -33,14 +33,14 @@ apps/api/src/
 | Interface      | Endpoints HTTP, requests e handlers                                                     |
 | Shared         | Arquivos e lógicas compartilhadas em `src/modules/shared`                               |
 
-Estado atual: `apps/api` tem os módulos `health` e `auth` (sign-up, confirmação de conta, sign-in/sign-out, sessão única, esqueci a senha e redefinição de senha; `SessionGuard` + `@CurrentSession()` protegem endpoints autenticados; toda sessão nova nasce por `SessionRepository.start` ou `startExclusiveSession(tx, …)`, que revogam as anteriores; quatro camadas: `domain/`, `application/`, `infrastructure/`, `interface/`) e o `shared` (`DatabaseService`, `EmailService`, `ZodValidationPipe`, `SupabaseService`). Ver [ARCHITECTURE.md](./ARCHITECTURE.md).
+Estado atual: `apps/api` tem os módulos `health` e `auth` (sign-up, confirmação de conta, sign-in/sign-out, sessão única, esqueci a senha e redefinição de senha; `SessionGuard` + `@CurrentSession()` protegem endpoints autenticados; toda sessão nova nasce por `SessionRepository.start` ou `startExclusiveSession(tx, …)`, que revogam as anteriores) e o `shared` (`DatabaseService`, `EmailService`, `ZodValidationPipe`, `SupabaseService`). `auth` tem as quatro camadas; `health`, só `interface/` e `application/`. Ver [ARCHITECTURE.md](./ARCHITECTURE.md).
 
 Regras para módulos da API:
 
 - **Hexagonal:** as dependências apontam para dentro. `domain` não importa framework nem outra camada; `application` só conhece `domain`; `infrastructure` implementa as portas de `domain`; `interface` nunca importa `infrastructure`. Só o `*.module.ts` liga portas a implementações.
 - **Um use case por fluxo:** `application/<flow>.use-case.ts`, classe `<Flow>UseCase` com `execute()`, sem nada de HTTP.
 - **Um request handler por endpoint:** `interface/<flow>.handler.ts`, classe `<Flow>Handler` com `handle()` e uma única rota. Handler e use case são 1:1, inclusive em endpoints triviais.
-- O código anterior ao ADR 0012 ainda usa controllers. Para achar e corrigir os desvios, use a skill `refactor-slices`; o padrão completo está em `.claude/skills/refactor-slices/references/architecture.md`, e `node .claude/skills/refactor-slices/scripts/check-slices.mjs` o verifica.
+- Para achar e corrigir os desvios, use a skill `refactor-slices`; o padrão completo está em `.claude/skills/refactor-slices/references/architecture.md`, e `node .claude/skills/refactor-slices/scripts/check-slices.mjs` o verifica.
 - Dependências injetadas com `@Inject(Token)` explícito no construtor; portas de domínio são classes abstratas (ex.: `UserRepository`, `PasswordHasher`) ligadas às implementações no módulo (`{ provide: UserRepository, useClass: DrizzleUserRepository }`).
 - Acesso a dados só pelo Drizzle (`DatabaseService`), com o schema em `modules/<domínio>/infrastructure/*.schema.ts` e migrações geradas por `bun run db:generate`.
 - Validação de entrada com `zod` e `ZodValidationPipe` (`400` com `{ statusCode, message: "Validation failed", errors: { campo: [mensagem] } }`).

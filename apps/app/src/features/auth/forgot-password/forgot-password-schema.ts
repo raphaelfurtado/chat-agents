@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-// Mirrors the API rules in apps/api/src/modules/auth/interface/forgot-password.request.ts.
+// Mirrors the API rules in apps/api/src/modules/auth/interface/request-password-reset.request.ts.
 export const forgotPasswordSchema = z.object({
   email: z
     .string()
