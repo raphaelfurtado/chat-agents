@@ -19,18 +19,18 @@ export const INVALID_CONFIRMATION_LINK_MESSAGE =
   "This confirmation link is invalid or has expired.";
 
 @Controller("auth")
-export class ConfirmAccountController {
+export class ConfirmAccountHandler {
   constructor(
-    @Inject(ConfirmAccountUseCase) private readonly confirmAccountUseCase: ConfirmAccountUseCase,
+    @Inject(ConfirmAccountUseCase) private readonly confirmAccount: ConfirmAccountUseCase,
   ) {}
 
   @Post("confirm-account")
   @HttpCode(HttpStatus.OK)
-  async confirmAccount(
+  async handle(
     @Body(new ZodValidationPipe(confirmAccountRequestSchema)) body: ConfirmAccountRequest,
     @Res({ passthrough: true }) response: ServerResponse,
   ): Promise<PublicUser> {
-    const result = await this.confirmAccountUseCase.execute(body.token);
+    const result = await this.confirmAccount.execute(body.token);
 
     if (!result) {
       throw new BadRequestException({

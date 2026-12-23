@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 import { SharedModule } from "../shared/shared.module";
 import { ConfirmAccountUseCase } from "./application/confirm-account.use-case";
+import { GetSessionUseCase } from "./application/get-session.use-case";
 import { RequestPasswordResetUseCase } from "./application/request-password-reset.use-case";
 import { ResetPasswordUseCase } from "./application/reset-password.use-case";
 import { SignInUseCase } from "./application/sign-in.use-case";
@@ -18,25 +19,30 @@ import { DrizzlePasswordResetTokenRepository } from "./infrastructure/drizzle-pa
 import { DrizzleSessionRepository } from "./infrastructure/drizzle-session.repository";
 import { DrizzleUserRepository } from "./infrastructure/drizzle-user.repository";
 import { OtelAuthMetrics } from "./infrastructure/otel-auth-metrics";
-import { AuthController } from "./interface/auth.controller";
-import { ConfirmAccountController } from "./interface/confirm-account.controller";
-import { PasswordResetController } from "./interface/password-reset.controller";
-import { SessionController } from "./interface/session.controller";
+import { ConfirmAccountHandler } from "./interface/confirm-account.handler";
+import { GetSessionHandler } from "./interface/get-session.handler";
+import { RequestPasswordResetHandler } from "./interface/request-password-reset.handler";
+import { ResetPasswordHandler } from "./interface/reset-password.handler";
 import { SessionGuard } from "./interface/session.guard";
-import { SignInController } from "./interface/sign-in.controller";
+import { SignInHandler } from "./interface/sign-in.handler";
+import { SignOutHandler } from "./interface/sign-out.handler";
+import { SignUpHandler } from "./interface/sign-up.handler";
 
 @Module({
   imports: [SharedModule],
   controllers: [
-    AuthController,
-    ConfirmAccountController,
-    SessionController,
-    PasswordResetController,
-    SignInController,
+    SignUpHandler,
+    ConfirmAccountHandler,
+    GetSessionHandler,
+    SignInHandler,
+    SignOutHandler,
+    RequestPasswordResetHandler,
+    ResetPasswordHandler,
   ],
   providers: [
     SignUpUseCase,
     ConfirmAccountUseCase,
+    GetSessionUseCase,
     RequestPasswordResetUseCase,
     ResetPasswordUseCase,
     SignInUseCase,
