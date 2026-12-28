@@ -1,7 +1,9 @@
 import { Module } from "@nestjs/common";
-import { HealthController } from "./health.controller";
+import { CheckHealthUseCase } from "./application/check-health.use-case";
+import { CheckHealthHandler } from "./interface/check-health.handler";
 
 @Module({
-  controllers: [HealthController],
+  controllers: [CheckHealthHandler],
+  providers: [CheckHealthUseCase],
 })
 export class HealthModule {}

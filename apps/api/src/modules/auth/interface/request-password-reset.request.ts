@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const forgotPasswordRequestSchema = z.object({
+export const requestPasswordResetRequestSchema = z.object({
   email: z
     .string({ error: "Email is required" })
     .trim()
@@ -8,4 +8,4 @@ export const forgotPasswordRequestSchema = z.object({
     .pipe(z.email({ error: "Enter a valid email address" }).max(254)),
 });
 
-export type ForgotPasswordRequest = z.output<typeof forgotPasswordRequestSchema>;
+export type RequestPasswordResetRequest = z.output<typeof requestPasswordResetRequestSchema>;

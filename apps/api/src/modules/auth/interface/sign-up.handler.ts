@@ -8,15 +8,15 @@ export const SIGN_UP_ACCEPTED_MESSAGE =
   "If this email can be used, you will receive a confirmation link shortly.";
 
 @Controller("auth")
-export class AuthController {
-  constructor(@Inject(SignUpUseCase) private readonly signUpUseCase: SignUpUseCase) {}
+export class SignUpHandler {
+  constructor(@Inject(SignUpUseCase) private readonly signUp: SignUpUseCase) {}
 
   @Post("sign-up")
   @HttpCode(HttpStatus.ACCEPTED)
-  async signUp(
+  async handle(
     @Body(new ZodValidationPipe(signUpRequestSchema)) body: SignUpRequest,
   ): Promise<{ message: string }> {
-    await this.signUpUseCase.execute(body);
+    await this.signUp.execute(body);
 
     return { message: SIGN_UP_ACCEPTED_MESSAGE };
   }
