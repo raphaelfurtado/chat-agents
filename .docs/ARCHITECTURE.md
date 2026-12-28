@@ -44,7 +44,7 @@ chat-agents/
 ├─ docker-compose.yml            # stack LGTM (Grafana, Loki, Tempo, Mimir)
 ├─ .docs/                        # documentação do projeto
 ├─ .opencode/commands/           # comandos do OpenCode (commit-and-push)
-├─ .claude/                      # skills do Claude Code (sincronizadas com .agents/skills) e hooks
+├─ .claude/                      # skills do Claude Code (sincronizadas com .agents/skills), agents e hooks
 ├─ .specs/ .plans/ .adrs/        # specs, planos e decisões arquiteturais
 ├─ turbo.json                    # tasks do monorepo
 └─ package.json                  # workspaces: apps/*, packages/*
