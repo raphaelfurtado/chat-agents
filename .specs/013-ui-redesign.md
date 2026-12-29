@@ -1,7 +1,7 @@
 # Redesign da UI de todas as páginas
 
 - **Spec:** `013-ui-redesign`
-- **Status:** em implementação
+- **Status:** concluída
 - **Data:** 2026-12-28
 
 ## Contexto

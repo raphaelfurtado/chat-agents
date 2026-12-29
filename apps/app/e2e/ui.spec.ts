@@ -118,3 +118,80 @@ for (const { reducedMotion, running } of [
     expect(animations).toBe(running);
   });
 }
+
+/** Types each value and moves on with Tab; null only moves on. Fails if a stop has no focus ring. */
+async function fillWithKeyboard(page: Page, values: (string | null)[]) {
+  for (const value of values) {
+    if (value !== null) {
+      await page.keyboard.type(value);
+    }
+    await page.keyboard.press("Tab");
+    // Polled because the ring fades in with a transition.
+    await expect
+      .poll(() => page.evaluate(() => getComputedStyle(document.activeElement!).boxShadow))
+      .toMatch(/[1-9]\d*px/);
+  }
+}
+
+const PASSWORD = "analytical-engine";
+const KEYBOARD_FORMS = [
+  {
+    path: "/auth/sign-up",
+    endpoint: "sign-up",
+    firstField: "First name",
+    // The null after each password is its show/hide button.
+    values: ["Ada", "Lovelace", "ada@example.com", PASSWORD, null, PASSWORD, null],
+    result: "Check your email",
+  },
+  {
+    path: "/auth/forgot-password",
+    endpoint: "forgot-password",
+    firstField: "Email",
+    values: ["ada@example.com"],
+    result: "Check your email",
+  },
+  {
+    path: "/auth/reset-password?token=example",
+    endpoint: "reset-password",
+    firstField: "New password",
+    values: [PASSWORD, null, PASSWORD, null],
+    result: "Sign in to chat-agents",
+  },
+];
+
+for (const { path, endpoint, firstField, values, result } of KEYBOARD_FORMS) {
+  test(`${path} can be completed with the keyboard alone`, async ({ page }) => {
+    await mockSession(page, null);
+    await page.route(`**/api/v1/auth/${endpoint}`, (route) =>
+      route.fulfill({ status: 200, json: { message: "ok" } }),
+    );
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Tab");
+    await expect(page.getByLabel(firstField, { exact: true })).toBeFocused();
+    await fillWithKeyboard(page, values);
+    await page.keyboard.press("Enter");
+
+    await expect(page.getByRole("heading", { level: 1, name: result })).toBeVisible();
+  });
+}
+
+test("signing out works with the keyboard alone", async ({ page }) => {
+  await mockSession(page, LONG_PERSON);
+  await page.route("**/api/v1/auth/sign-out", async (route) => {
+    await mockSession(page, null);
+    await route.fulfill({ status: 204 });
+  });
+  await page.goto("/app");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Sign out" })).toBeFocused();
+  await page.keyboard.press("Enter");
+
+  await expect(page).toHaveURL(/\/auth\/sign-in$/);
+});

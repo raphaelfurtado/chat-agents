@@ -95,7 +95,7 @@ desktop                          mobile
 - [x] **T4 — Base** (CA-06, CA-12, CA-13): tokens, fonte, marca, favicon, botão, campo, alerta, campo de senha, mesa e tela de estado.
 - [x] **T5 — Autenticação** (CA-07 a CA-11): `AuthLayout` e as cinco telas, com todos os estados.
 - [x] **T6 — Área privada e 404** (CA-07, CA-08, CA-14): `AppLayout`, home, carregamento, erro de sessão e 404.
-- [x] **T7 — Screenshots `_after` e ajustes** (CA-03 a CA-05): comparar os pares, criticar e corrigir. Falta só a aprovação do usuário (CA-05).
+- [x] **T7 — Screenshots `_after` e ajustes** (CA-03 a CA-05): comparar os pares, criticar e corrigir. Resultado aprovado pelo usuário (CA-05).
 - [x] **T8 — Revisão com `web-design-guidelines`** (CA-15).
 - [x] **T9 — Documentação, ADR e gate** (CA-16, CA-17).
 
@@ -107,7 +107,7 @@ desktop                          mobile
 | CA-02               | T1         | `claude mcp list`                      |
 | CA-03, CA-04, CA-05 | T3, T7     | Listagem e comparação; aprovação final |
 | CA-06               | T4         | Contrastes calculados e documentados   |
-| CA-07, CA-08, CA-10 | T5, T6     | Playwright e validação manual          |
+| CA-07, CA-08, CA-10 | T5, T6     | Playwright                             |
 | CA-09               | T4         | Vitest                                 |
 | CA-11, CA-17        | T5, T6, T9 | Gate completo e diff dos testes        |
 | CA-12, CA-13, CA-14 | T4, T5, T6 | Busca no código e screenshots          |
