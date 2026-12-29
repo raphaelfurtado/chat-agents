@@ -1,7 +1,9 @@
 import { type ChildProcess, spawn } from "node:child_process";
-import { closeSync, existsSync, mkdirSync, openSync, readFileSync } from "node:fs";
+import { closeSync, mkdirSync, openSync } from "node:fs";
 import { join } from "node:path";
-import { parseArgs, parseEnv } from "node:util";
+import { parseArgs } from "node:util";
+import { databaseUrlFrom, loadApiEnv } from "../apps/api/scripts/api-env";
+import { deleteAccountsByEmailDomain, describeDatabaseError } from "../apps/api/scripts/database";
 import { ensureDocker, fail, rootDir, run } from "./lib/infra";
 import { type MailSink, startMailSink } from "./lib/mail-sink";
 
@@ -9,7 +11,6 @@ const K6_IMAGE = "grafana/k6:2.4.0";
 const PROFILES = ["smoke", "load", "stress", "soak"];
 const API_PORT = 3010;
 const MAIL_SINK_PORT = 3011;
-const DB_CONTAINER = "supabase_db_chat-agents";
 /** Reserved domain (RFC 2606): no real account can have it, so the cleanup is safe. */
 const EMAIL_DOMAIN = "k6.chat-agents.test";
 const API_START_TIMEOUT_MILLIS = 30_000;
@@ -52,17 +53,19 @@ function sleep(millis: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, millis));
 }
 
-function apiEnv(): NodeJS.ProcessEnv {
-  const envFile = join(rootDir, ".env");
-  // `.env` wins: Bun also loads `.env.local` into `process.env`, and the API never reads that file.
-  const env: NodeJS.ProcessEnv = {
-    ...process.env,
-    ...(existsSync(envFile) ? parseEnv(readFileSync(envFile, "utf8")) : {}),
-  };
-  const databaseUrl = env.DATABASE_URL ? new URL(env.DATABASE_URL) : null;
+function localDatabaseUrl(env: NodeJS.ProcessEnv): URL {
+  try {
+    return databaseUrlFrom(env);
+  } catch (error) {
+    return fail(error instanceof Error ? error.message : String(error));
+  }
+}
 
-  if (!databaseUrl || !["127.0.0.1", "localhost"].includes(databaseUrl.hostname)) {
-    fail("DATABASE_URL deve apontar para o Supabase local: o teste cria e apaga contas.");
+function apiEnv(): NodeJS.ProcessEnv {
+  const env = loadApiEnv(join(rootDir, ".env"), process.env);
+
+  if (!["127.0.0.1", "localhost"].includes(localDatabaseUrl(env).hostname)) {
+    fail("DATABASE_URL deve apontar para um banco local: o teste cria e apaga contas.");
   }
   if (!env.OTEL_EXPORTER_OTLP_METRICS_ENDPOINT) {
     console.warn("[aviso] Sem as variáveis OTEL_* no .env, os dashboards não recebem dados.");
@@ -142,26 +145,14 @@ function runK6(): Promise<number> {
   });
 }
 
-/** Tokens and sessions go with the users (`on delete cascade`). */
-function deleteTestAccounts(): void {
-  const result = run(
-    "docker",
-    [
-      "exec",
-      DB_CONTAINER,
-      "psql",
-      "--username=postgres",
-      "--quiet",
-      "--set=ON_ERROR_STOP=1",
-      `--command=delete from public.users where email like '%@${EMAIL_DOMAIN}'`,
-    ],
-    { capture: true },
-  );
-
-  if (result.status === 0) {
-    console.log("→ Contas do teste apagadas do banco local.");
-  } else {
-    console.error(`[aviso] Contas @${EMAIL_DOMAIN} não foram apagadas: ${result.stderr.trim()}`);
+async function deleteTestAccounts(): Promise<void> {
+  try {
+    const count = await deleteAccountsByEmailDomain(databaseUrlFrom(env), EMAIL_DOMAIN);
+    console.log(`→ Contas do teste apagadas do banco local: ${count}.`);
+  } catch (error) {
+    console.error(
+      `[aviso] Contas @${EMAIL_DOMAIN} não foram apagadas: ${describeDatabaseError(error)}`,
+    );
   }
 }
 
@@ -207,7 +198,7 @@ try {
   await sink?.close();
 
   if (!options.keepData) {
-    deleteTestAccounts();
+    await deleteTestAccounts();
   }
 }
 

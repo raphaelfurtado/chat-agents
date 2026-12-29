@@ -1,9 +1,9 @@
 import { defineConfig } from "drizzle-kit";
 
-// Migrations are generated into the Supabase CLI folder and applied with `bun run db:migrate`.
+// Migrations are applied with `bun run db:migrate`, from the root.
 export default defineConfig({
   dialect: "postgresql",
   schema: "./src/modules/*/infrastructure/*.schema.ts",
-  out: "../../supabase/migrations",
-  migrations: { prefix: "supabase" },
+  out: "./migrations",
+  migrations: { prefix: "timestamp" },
 });

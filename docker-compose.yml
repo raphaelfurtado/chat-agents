@@ -1,6 +1,25 @@
 name: chat-agents-observability
 
 services:
+  postgres:
+    image: postgres:17.12
+    # Local development only: fixed credentials, reachable just from this machine.
+    ports:
+      - "127.0.0.1:5432:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: chat_agents
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      # Over TCP: the temporary server of the first start only listens on the socket.
+      test: ["CMD", "pg_isready", "--host=127.0.0.1", "--username=postgres", "--dbname=chat_agents"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
   grafana:
     image: grafana/grafana:13.3.3
     ports:
@@ -52,6 +71,7 @@ services:
     restart: unless-stopped
 
 volumes:
+  postgres-data:
   grafana-data:
   loki-data:
   tempo-data:

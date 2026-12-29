@@ -1,30 +1,28 @@
-import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import {
-  ensureDocker,
-  ensureSupabaseCli,
-  fail,
-  isSupabaseRunning,
-  rootDir,
-  runSupabase,
-} from "./lib/infra";
+import { databaseUrlFrom, loadApiEnv } from "../apps/api/scripts/api-env";
+import { describeDatabaseError, migrateDatabase } from "../apps/api/scripts/database";
+import { fail, rootDir } from "./lib/infra";
 
-ensureDocker();
-ensureSupabaseCli();
+function targetDatabase(): URL {
+  try {
+    return databaseUrlFrom(loadApiEnv(join(rootDir, ".env"), process.env));
+  } catch (error) {
+    return fail(error instanceof Error ? error.message : String(error));
+  }
+}
 
-mkdirSync(join(rootDir, "supabase", "migrations"), { recursive: true });
+const url = targetDatabase();
+console.log(`→ Aplicando migrações pendentes em ${url.host}${url.pathname}...`);
 
-if (!isSupabaseRunning()) {
+try {
+  const applied = await migrateDatabase(url, join(rootDir, "apps", "api", "migrations"));
+
+  for (const name of applied) {
+    console.log(`  ${name}`);
+  }
+  console.log(applied.length > 0 ? "Migrações aplicadas." : "Nenhuma migração pendente.");
+} catch (error) {
   fail(
-    "Supabase local não está em execução. Execute `bun run infra:up` antes de aplicar migrações.",
+    `Não foi possível aplicar as migrações: ${describeDatabaseError(error)}\nSe o banco for o local, confira se ele está no ar com \`bun run infra:up\`.`,
   );
 }
-
-console.log("→ Aplicando migrações pendentes no banco local do Supabase...");
-const result = runSupabase(["migration", "up", "--local"]);
-
-if (result.status !== 0) {
-  fail("Não foi possível aplicar as migrações pendentes.");
-}
-
-console.log("Migrações aplicadas (ou nenhuma pendente).");

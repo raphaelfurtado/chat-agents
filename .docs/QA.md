@@ -14,10 +14,11 @@ Checklist de qualidade obrigatório para qualquer mudança de código. Use os co
 | `bun run dev`         | Sobe `api` (3000) e `app` (5173) em modo desenvolvimento                                            |
 | `bun run test`        | Executa testes Vitest (unitários/integração) em `apps/api` e `apps/app`                             |
 | `bun run test:e2e`    | Executa E2E: Supertest da API e Playwright do app                                                   |
-| `bun run infra:up`    | Sobe a stack LGTM (`docker compose up -d`) e o Supabase local (`supabase start`)                    |
-| `bun run infra:down`  | Derruba a stack LGTM (`docker compose down`) e o Supabase local (`supabase stop`)                   |
-| `bun run db:generate` | Gera uma migração SQL a partir do schema Drizzle em `supabase/migrations/` (`drizzle-kit generate`) |
-| `bun run db:migrate`  | Aplica migrações pendentes no banco local do Supabase (`supabase migration up --local`)             |
+| `bun run infra:up`    | Sobe o PostgreSQL e a stack LGTM e espera o banco ficar pronto                                      |
+| `bun run infra:down`  | Derruba o PostgreSQL e a stack LGTM, sem apagar os dados                                            |
+| `bun run db:generate` | Gera uma migração SQL a partir do schema Drizzle em `apps/api/migrations/` (`drizzle-kit generate`) |
+| `bun run db:migrate`  | Aplica as migrações pendentes no banco de `DATABASE_URL`                                            |
+| `bun run env:setup`   | Cria o `.env` a partir do `.env.example`, se ele ainda não existir                                  |
 | `bun run load:test`   | Roda os testes de carga da API com k6 (ver [Testes de carga](#testes-de-carga))                     |
 
 ### Rodar por workspace
@@ -47,7 +48,7 @@ Scripts disponíveis em `apps/api` e `apps/app`: `dev`, `build`, `lint`, `format
 ## Testes
 
 - **API** (`apps/api`):
-  - Vitest: `src/**/*.spec.ts` (integração `GET /api/v1/health`, `POST /api/v1/auth/sign-up`, `POST /api/v1/auth/confirm-account`, `GET /api/v1/auth/session`, `POST /api/v1/auth/sign-in`, `POST /api/v1/auth/sign-out` (sessão única, inclusive com sign-ins concorrentes), `POST /api/v1/auth/forgot-password` e `POST /api/v1/auth/reset-password` (troca atômica da senha, uso único do token e revogação de sessões) com Supertest + PGlite, e-mail de nova sessão, repositório de tokens de reset, `EmailService` com SDKs simulados, dependências; telemetria: `resolveTelemetryConfig`, `AppLogger` com exportador em memória e `auth-observability.spec.ts`, que executa os seis fluxos de auth com OpenTelemetry em memória e verifica `auth.events` e a ausência de senhas, tokens, cookies e e-mails nos logs e métricas).
+  - Vitest: `src/**/*.spec.ts` e `scripts/**/*.spec.ts` (migrações e ambiente dos scripts; integração `GET /api/v1/health`, `POST /api/v1/auth/sign-up`, `POST /api/v1/auth/confirm-account`, `GET /api/v1/auth/session`, `POST /api/v1/auth/sign-in`, `POST /api/v1/auth/sign-out` (sessão única, inclusive com sign-ins concorrentes), `POST /api/v1/auth/forgot-password` e `POST /api/v1/auth/reset-password` (troca atômica da senha, uso único do token e revogação de sessões) com Supertest + PGlite, e-mail de nova sessão, repositório de tokens de reset, `EmailService` com SDKs simulados, dependências; telemetria: `resolveTelemetryConfig`, `AppLogger` com exportador em memória e `auth-observability.spec.ts`, que executa os seis fluxos de auth com OpenTelemetry em memória e verifica `auth.events` e a ausência de senhas, tokens, cookies e e-mails nos logs e métricas).
   - E2E: `test/**/*.e2e-spec.ts` com Vitest + Supertest (`bun run --cwd apps/api test:e2e`).
 - **App** (`apps/app`):
   - Vitest + Testing Library + jsdom: `src/**/*.{test,spec}.{ts,tsx}` (rotas e proteção de `/app/*`, páginas `/auth/sign-in`, `/auth/sign-up`, `/auth/confirm-account`, `/auth/forgot-password` e `/auth/reset-password` com `fetch` simulado (`src/test/mock-api.ts` responde à checagem de sessão do `AuthLayout`), sign-out e redirecionamento de autenticados em `/auth/*` e importação de `@repo/ui`).
@@ -55,12 +56,12 @@ Scripts disponíveis em `apps/api` e `apps/app`: `dev`, `build`, `lint`, `format
 
 ## Infraestrutura local
 
-Requer Docker Desktop em execução e Supabase CLI disponível via `bunx supabase` (dependência de desenvolvimento na raiz).
+Requer Docker Desktop em execução.
 
 ```bash
 docker compose config --quiet     # valida o compose
 bun run infra:up
-bunx supabase status              # confere API/DB/Studio locais
+docker compose ps                 # o postgres deve estar healthy
 bun run db:migrate
 bun run infra:down
 docker ps                         # não deve restar containers da stack
@@ -89,7 +90,7 @@ Com a stack no ar, as variáveis `OTEL_*` do `.env.example` no `.env` e `bun run
 
 Mudanças em `infra/observability/` são aplicadas com `docker compose up -d --force-recreate grafana mimir tempo`.
 
-Os scripts `infra:up` e `db:migrate` falham com mensagem clara se Docker/daemon ou Supabase CLI não estiverem disponíveis. `infra:up`/`infra:down` exibem avisos e continuam quando apenas um dos serviços está indisponível no `infra:down`.
+Os scripts `infra:up` e `infra:down` falham com mensagem clara se o Docker não estiver disponível. O `db:migrate` falha se `DATABASE_URL` faltar, se o banco estiver fora do ar ou se uma migração não puder ser aplicada; nesse caso, nenhuma das pendentes entra.
 
 ## Testes de carga
 

@@ -23,7 +23,7 @@ Crie só as camadas que têm conteúdo. Uma slice sem regra nem persistência (c
 | Camada           | Da própria slice                   | De fora                                                                           |
 | ---------------- | ---------------------------------- | --------------------------------------------------------------------------------- |
 | `domain`         | `domain`                           | Só módulos `node:`                                                                |
-| `application`    | `application`, `domain`            | `@nestjs/common` (DI e `Logger`) e `shared`, menos `shared/database` e `supabase` |
+| `application`    | `application`, `domain`            | `@nestjs/common` (DI e `Logger`) e `shared`, menos `shared/database` |
 | `interface`      | `interface`, `application`, `domain` | `@nestjs/*`, `zod`, `shared/http`                                               |
 | `infrastructure` | `infrastructure`, `domain`         | Drizzle, SDKs, `shared`                                                           |
 | `*.module.ts`    | Todas                              | Módulos de outras slices                                                          |

@@ -24,7 +24,6 @@
     "**/test-results/**",
     ".agents/**",
     ".claude/**",
-    ".hermes/**",
-    "supabase/**"
+    ".hermes/**"
   ]
 }

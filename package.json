@@ -20,7 +20,7 @@
     "db:generate": "bun run --cwd apps/api db:generate",
     "load:test": "bun scripts/load-test.ts",
     "prepare": "lefthook install",
-    "env:setup": "cp .env.example .env.local",
+    "env:setup": "bun scripts/env-setup.ts",
     "local:setup": "bun i && bun run env:setup && bun run infra:up && bun run db:migrate"
   },
   "devDependencies": {
@@ -31,7 +31,6 @@
     "lint-staged": "17.7.0",
     "oxfmt": "0.83.0",
     "oxlint": "1.98.0",
-    "supabase": "2.122.1",
     "turbo": "^2.11.15",
     "typescript": "7.0.2"
   },

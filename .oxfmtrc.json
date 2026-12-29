@@ -14,7 +14,6 @@
     "apps/app/src/assets/fonts/**",
     "bun.lock",
     "skills-lock.json",
-    "supabase/.temp/**",
     ".agents/**",
     ".claude/**",
     ".hermes/**"

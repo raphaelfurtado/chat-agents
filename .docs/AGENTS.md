@@ -5,18 +5,18 @@ Guia de entrada para qualquer agente de código (ou pessoa) que for trabalhar ne
 ## Contexto rápido
 
 - Monorepo **Turborepo** com **Bun** (gerenciador de pacotes e runtime de scripts), **TypeScript 7** em modo `strict`.
-- **API:** `apps/api` — Nest.js, porta `3000`, endpoints versionados em `/api/v1/*` (`GET /api/v1/health`, `POST /api/v1/auth/sign-up`, `POST /api/v1/auth/confirm-account`, `GET /api/v1/auth/session`, `POST /api/v1/auth/sign-in`, `POST /api/v1/auth/sign-out`, `POST /api/v1/auth/forgot-password`, `POST /api/v1/auth/reset-password`), Drizzle ORM sobre o Postgres do Supabase, bcrypt, zod e `EmailService` (Mailtrap fora de produção, Resend em produção).
+- **API:** `apps/api` — Nest.js, porta `3000`, endpoints versionados em `/api/v1/*` (`GET /api/v1/health`, `POST /api/v1/auth/sign-up`, `POST /api/v1/auth/confirm-account`, `GET /api/v1/auth/session`, `POST /api/v1/auth/sign-in`, `POST /api/v1/auth/sign-out`, `POST /api/v1/auth/forgot-password`, `POST /api/v1/auth/reset-password`), Drizzle ORM sobre PostgreSQL (`DATABASE_URL`), bcrypt, zod e `EmailService` (Mailtrap fora de produção, Resend em produção).
 - **App:** `apps/app` — React 19 + Vite, porta `5173` (SPA com `react-router`: páginas públicas em `/auth/*`, privadas em `/app/*`; `/` leva a `/app`, que exige sessão), TailwindCSS v4 + base shadcn/ui, TanStack Query/Table/Charts e date-fns.
 - **Idioma:** código, rotas, endpoints e textos de UI em **en-US**; documentação em pt-BR (ver [DEVELOPMENT.md](./DEVELOPMENT.md#idioma-do-código-e-do-produto)).
 - **Pacotes internos:** `@repo/ui` (componentes compartilhados em fonte TS) e `@repo/typescript-config`.
-- **Ferramentas:** OXLint (lint), OXFmt (formatação), Lefthook + lint-staged (hooks), commitlint + Conventional Commits (mensagens de commit), comando `/commit-and-push` do OpenCode (commit + push ao final de cada spec), Vitest/Supertest/Playwright (testes), Docker Compose (stack LGTM, com Grafana provisionado), OpenTelemetry na API (traces, métricas e logs opcionais via `OTEL_EXPORTER_OTLP_*_ENDPOINT`; ver [DEVELOPMENT.md](./DEVELOPMENT.md#observabilidade-o11y)) e Supabase CLI (Supabase local).
+- **Ferramentas:** OXLint (lint), OXFmt (formatação), Lefthook + lint-staged (hooks), commitlint + Conventional Commits (mensagens de commit), comando `/commit-and-push` do OpenCode (commit + push ao final de cada spec), Vitest/Supertest/Playwright (testes), Docker Compose (PostgreSQL e stack LGTM, com Grafana provisionado) e OpenTelemetry na API (traces, métricas e logs opcionais via `OTEL_EXPORTER_OTLP_*_ENDPOINT`; ver [DEVELOPMENT.md](./DEVELOPMENT.md#observabilidade-o11y)).
 - O produto e a visão de negócio estão em [BUSINESS.md](./BUSINESS.md); o estado atual e a direção planejada em [ARCHITECTURE.md](./ARCHITECTURE.md).
 
 ## Regras obrigatórias para agentes
 
 1. **UI/Design:** antes de tocar em qualquer UI, carregue e siga as skills `frontend-design` e `web-design-guidelines` (quando disponíveis no ambiente). Se alguma delas não estiver disponível, avise explicitamente e siga [DESIGN.md](./DESIGN.md) e [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md).
 2. **Skill por contexto:** identifique o domínio da tarefa e procure a skill correspondente antes de codar. Exemplos:
-   - Banco de dados/Postgres/Supabase → skill de Postgres/Supabase
+   - Banco de dados/PostgreSQL → skill de Postgres
    - React/Vite → skill de React/frontend
    - Textos/copy → skill de copywriting
    - SEO → skill de SEO

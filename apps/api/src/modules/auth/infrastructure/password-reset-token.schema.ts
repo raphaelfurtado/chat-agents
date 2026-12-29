@@ -18,4 +18,4 @@ export const passwordResetTokens = pgTable(
     uniqueIndex("password_reset_tokens_token_hash_key").on(table.tokenHash),
     index("password_reset_tokens_user_id_idx").on(table.userId),
   ],
-).enableRLS();
+);

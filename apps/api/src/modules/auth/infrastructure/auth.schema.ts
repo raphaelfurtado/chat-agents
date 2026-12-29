@@ -14,7 +14,7 @@ export const users = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [uniqueIndex("users_email_lower_key").on(sql`lower(${table.email})`)],
-).enableRLS();
+);
 
 export const accountConfirmationTokens = pgTable(
   "account_confirmation_tokens",
@@ -32,4 +32,4 @@ export const accountConfirmationTokens = pgTable(
     uniqueIndex("account_confirmation_tokens_token_hash_key").on(table.tokenHash),
     index("account_confirmation_tokens_user_id_idx").on(table.userId),
   ],
-).enableRLS();
+);

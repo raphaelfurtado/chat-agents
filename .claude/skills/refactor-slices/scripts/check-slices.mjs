@@ -75,7 +75,7 @@ function externalAllowed(layer, name) {
 
 function sharedAllowed(layer, area) {
   if (layer === "infrastructure") return true;
-  if (layer === "application") return area !== "database" && area !== "supabase";
+  if (layer === "application") return area !== "database";
   return layer === "interface" && area === "http";
 }
 

@@ -31,7 +31,7 @@ Depois leia a spec, planos/ADRs existentes e o código das áreas afetadas.
 - UI/design: `frontend-design` e `web-design-guidelines` (obrigatórias antes de tocar UI).
 - Next.js/React: `next-best-practices`, `vercel-react-best-practices`.
 - Componentes shadcn: `shadcn`.
-- Banco/Postgres/Supabase: `supabase-postgres-best-practices`.
+- Banco/PostgreSQL: `supabase-postgres-best-practices`.
 - Testes/fix test-first: `tdd`.
 - Automação/E2E no browser: `playwright`.
 - Outras surgidas no caminho: identifique pelo contexto.

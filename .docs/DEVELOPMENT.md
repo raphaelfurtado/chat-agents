@@ -33,7 +33,7 @@ apps/api/src/
 | Interface      | Endpoints HTTP, requests e handlers                                                     |
 | Shared         | Arquivos e lógicas compartilhadas em `src/modules/shared`                               |
 
-Estado atual: `apps/api` tem os módulos `health` e `auth` (sign-up, confirmação de conta, sign-in/sign-out, sessão única, esqueci a senha e redefinição de senha; `SessionGuard` + `@CurrentSession()` protegem endpoints autenticados; toda sessão nova nasce por `SessionRepository.start` ou `startExclusiveSession(tx, …)`, que revogam as anteriores) e o `shared` (`DatabaseService`, `EmailService`, `ZodValidationPipe`, `SupabaseService`). `auth` tem as quatro camadas; `health`, só `interface/` e `application/`. Ver [ARCHITECTURE.md](./ARCHITECTURE.md).
+Estado atual: `apps/api` tem os módulos `health` e `auth` (sign-up, confirmação de conta, sign-in/sign-out, sessão única, esqueci a senha e redefinição de senha; `SessionGuard` + `@CurrentSession()` protegem endpoints autenticados; toda sessão nova nasce por `SessionRepository.start` ou `startExclusiveSession(tx, …)`, que revogam as anteriores) e o `shared` (`DatabaseService`, `EmailService`, `ZodValidationPipe`). `auth` tem as quatro camadas; `health`, só `interface/` e `application/`. Ver [ARCHITECTURE.md](./ARCHITECTURE.md).
 
 Regras para módulos da API:
 
@@ -43,6 +43,7 @@ Regras para módulos da API:
 - Para achar e corrigir os desvios, use a skill `refactor-slices`; o padrão completo está em `.claude/skills/refactor-slices/references/architecture.md`, e `node .claude/skills/refactor-slices/scripts/check-slices.mjs` o verifica.
 - Dependências injetadas com `@Inject(Token)` explícito no construtor; portas de domínio são classes abstratas (ex.: `UserRepository`, `PasswordHasher`) ligadas às implementações no módulo (`{ provide: UserRepository, useClass: DrizzleUserRepository }`).
 - Acesso a dados só pelo Drizzle (`DatabaseService`), com o schema em `modules/<domínio>/infrastructure/*.schema.ts` e migrações geradas por `bun run db:generate`.
+- **Migrações em branches paralelas:** o Drizzle só aplica migrações mais novas que a última aplicada. Se a `main` ganhou uma migração depois da sua, atualize a branch, apague a sua (o SQL, o snapshot e a entrada em `meta/_journal.json`) e rode `bun run db:generate` de novo. O `db:migrate` falha e cita o arquivo quando uma migração fica de fora. Nunca edite uma migração que já está na `main`.
 - Validação de entrada com `zod` e `ZodValidationPipe` (`400` com `{ statusCode, message: "Validation failed", errors: { campo: [mensagem] } }`).
 - E-mails só pelo `EmailService`; casos de uso não conhecem o provedor (Mailtrap fora de produção, Resend em produção).
 
@@ -60,7 +61,7 @@ Regras para módulos da API:
   - E2E: **Playwright** (front-end) e **Supertest** (API).
 - Estado atual: runners configurados e executáveis.
   - `bun run test` — Vitest em `apps/api` (`src/**/*.spec.ts`) e `apps/app` (`src/**/*.{test,spec}.{ts,tsx}` com Testing Library/jsdom).
-  - Testes da API que usam banco rodam num Postgres em memória (**PGlite**, `test/support/test-database.ts`) com as mesmas migrações de `supabase/migrations/`, sem precisar de Docker; o `DatabaseService` é trocado com `overrideProvider(DatabaseService).useValue({ db })`. Testes nunca chamam provedores de e-mail reais: use um `EmailService` falso com o mesmo contrato (`send(message): Promise<void>`).
+  - Testes da API que usam banco rodam num Postgres em memória (**PGlite**, `test/support/test-database.ts`), migrado pelo mesmo código do `bun run db:migrate`, sem precisar de Docker; o `DatabaseService` é trocado com `overrideProvider(DatabaseService).useValue({ db })`. Testes nunca chamam provedores de e-mail reais: use um `EmailService` falso com o mesmo contrato (`send(message): Promise<void>`).
   - `bun run test:e2e` — Supertest em `apps/api` (`test/**/*.e2e-spec.ts`) e Playwright em `apps/app` (`e2e/`). Instale o Chromium com `bunx playwright install chromium`.
   - O E2E do app sobe o Vite automaticamente via `webServer` do Playwright.
 - Ao adicionar novos scripts ou runners, registre no `package.json`, no `turbo.json` e atualize [QA.md](./QA.md).

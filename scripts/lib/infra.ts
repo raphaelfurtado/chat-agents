@@ -32,10 +32,6 @@ export function run(command: string, args: string[], options: RunOptions = {}): 
   };
 }
 
-export function runSupabase(args: string[], options: RunOptions = {}): CommandResult {
-  return run(process.execPath, ["x", "supabase", ...args], options);
-}
-
 export function fail(message: string): never {
   console.error(`\n[erro] ${message}`);
   process.exit(1);
@@ -57,18 +53,4 @@ export function ensureDocker(): void {
   if (!isDockerRunning()) {
     fail("Docker não está em execução. Inicie o Docker Desktop e tente novamente.");
   }
-}
-
-export function hasSupabaseCli(): boolean {
-  return runSupabase(["--version"], { capture: true }).status === 0;
-}
-
-export function ensureSupabaseCli(): void {
-  if (!hasSupabaseCli()) {
-    fail("Supabase CLI não encontrado. Execute `bun install` na raiz do projeto.");
-  }
-}
-
-export function isSupabaseRunning(): boolean {
-  return runSupabase(["status"], { capture: true }).status === 0;
 }
