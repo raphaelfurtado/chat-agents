@@ -52,7 +52,17 @@ Scripts disponíveis em `apps/api` e `apps/app`: `dev`, `build`, `lint`, `format
   - E2E: `test/**/*.e2e-spec.ts` com Vitest + Supertest (`bun run --cwd apps/api test:e2e`).
 - **App** (`apps/app`):
   - Vitest + Testing Library + jsdom: `src/**/*.{test,spec}.{ts,tsx}` (rotas e proteção de `/app/*`, páginas `/auth/sign-in`, `/auth/sign-up`, `/auth/confirm-account`, `/auth/forgot-password` e `/auth/reset-password` com `fetch` simulado (`src/test/mock-api.ts` responde à checagem de sessão do `AuthLayout`), sign-out e redirecionamento de autenticados em `/auth/*` e importação de `@repo/ui`).
-  - Playwright: `e2e/**/*.spec.ts` (sign-up, sign-in → home → sign-out, confirmação de conta → home, redirecionamento de `/app/*` sem sessão e de autenticados em `/auth/*`, forgot-password e reset-password (forgot → link → nova senha → sign-in), com a API interceptada por `page.route`); para rodar em paralelo com outro worktree use `APP_PORT=<porta>`; o `webServer` do Playwright sobe o Vite em `http://localhost:5173` automaticamente (`bun run --cwd apps/app test:e2e`).
+  - Playwright: `e2e/**/*.spec.ts` (`ui.spec.ts`: rolagem horizontal em 375, 768 e 1440 px, link de pular ao conteúdo, teclado e movimento reduzido; demais: sign-up, sign-in → home → sign-out, confirmação de conta → home, redirecionamento de `/app/*` sem sessão e de autenticados em `/auth/*`, forgot-password e reset-password (forgot → link → nova senha → sign-in), com a API interceptada por `page.route`); para rodar em paralelo com outro worktree use `APP_PORT=<porta>`; o `webServer` do Playwright sobe o Vite em `http://localhost:5173` automaticamente (`bun run --cwd apps/app test:e2e`).
+
+### Screenshots das telas
+
+O `.mcp.json` registra o MCP do Playwright (`@playwright/mcp`, versão fixa, headless). Ao mudar o visual de uma tela, tire os screenshots com ele, com a API interceptada e só dados fictícios:
+
+- `.screenshots/<nome>_before.png` e `<nome>_after.png` em 1440 × 900;
+- `.screenshots/<nome>-mobile_before.png` e `<nome>-mobile_after.png` em 375 × 812;
+- página inteira (`fullPage`), com o `_before` tirado antes da primeira mudança. Os nomes estão na spec `013`.
+
+O servidor grava arquivos auxiliares em `test-results/playwright-mcp/`, ignorada pelo git. Depois de mudar o `.mcp.json`, reinicie a sessão do Claude Code.
 
 ## Infraestrutura local
 

@@ -1,9 +1,13 @@
 import { useMutation } from "@tanstack/react-query";
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import { Link } from "react-router";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { PageHeading, PageIntro } from "@/components/page-heading";
+import { SplitPage } from "@/components/split-page";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { TextLink } from "@/components/ui/text-link";
 import { fieldErrorsFrom, postJson } from "@/lib/api-client";
-import { FormField } from "./form-field";
+import { FormField } from "../form-field";
+import { PasswordField } from "../password-field";
 import {
   PASSWORD_MIN_LENGTH,
   SIGN_UP_FIELDS,
@@ -71,12 +75,13 @@ export function SignUpPage() {
   const unexpectedError = signUp.isError && !fieldErrorsFrom(signUp.error);
 
   return (
-    <>
+    <SplitPage
+      scene="open"
+      caption="Bring a decision to the table. Your experts answer with your company's own data."
+    >
       <title>Create your account | chat-agents</title>
-      <h1 className="text-3xl font-semibold tracking-tight text-balance">Create your account</h1>
-      <p className="mt-2 text-[15px] text-muted-foreground text-pretty">
-        We'll email you a link to confirm your address before you sign in.
-      </p>
+      <PageHeading>Create your account</PageHeading>
+      <PageIntro>We'll email you a link to confirm your address before you sign in.</PageIntro>
 
       <form ref={formRef} noValidate onSubmit={handleSubmit} className="mt-8 grid gap-5">
         <div className="grid gap-5 sm:grid-cols-2">
@@ -103,46 +108,36 @@ export function SignUpPage() {
           placeholder="you@company.com…"
           error={errors.email}
         />
-        <FormField
+        <PasswordField
           name="password"
           label="Password"
-          type="password"
           autoComplete="new-password"
           hint={`At least ${PASSWORD_MIN_LENGTH} characters.`}
           error={errors.password}
         />
-        <FormField
+        <PasswordField
           name="passwordConfirmation"
           label="Confirm password"
-          type="password"
+          toggleName="password confirmation"
           autoComplete="new-password"
           error={errors.passwordConfirmation}
         />
 
         {unexpectedError ? (
-          <p
-            role="alert"
-            className="rounded-md border border-destructive/30 bg-soft-blush px-3 py-2 text-sm text-destructive"
-          >
+          <Alert variant="error">
             We couldn't create your account right now. Check your connection and try again.
-          </p>
+          </Alert>
         ) : null}
 
-        <Button type="submit" size="lg" className="mt-1 w-full" disabled={signUp.isPending}>
+        <Button type="submit" size="lg" className="mt-2 w-full" pending={signUp.isPending}>
           {signUp.isPending ? "Creating account…" : "Create account"}
         </Button>
       </form>
 
-      <p className="mt-6 text-sm text-muted-foreground">
-        Already have an account?{" "}
-        <Link
-          to="/auth/sign-in"
-          className={buttonVariants({ variant: "link", className: "h-auto px-0" })}
-        >
-          Sign in
-        </Link>
+      <p className="mt-7 text-muted-foreground">
+        Already have an account? <TextLink to="/auth/sign-in">Sign in</TextLink>
       </p>
-    </>
+    </SplitPage>
   );
 }
 
@@ -154,22 +149,21 @@ function CheckYourEmail({ email }: { email: string }) {
   }, []);
 
   return (
-    <>
+    <SplitPage scene="mail" caption="Open the link on any device to continue.">
       <title>Check your email | chat-agents</title>
-      <h1
-        ref={headingRef}
-        tabIndex={-1}
-        className="text-3xl font-semibold tracking-tight text-balance focus:outline-none"
-      >
+      <PageHeading ref={headingRef} tabIndex={-1}>
         Check your email
-      </h1>
-      <output className="mt-3 block text-[15px] text-pretty break-words">
+      </PageHeading>
+      <output className="mt-4 block text-pretty break-words">
         If {email} can be used for a new account, we sent a confirmation link to it.
       </output>
-      <p className="mt-3 text-[15px] text-muted-foreground text-pretty">
+      <p className="mt-3 text-muted-foreground text-pretty">
         Open the link within 24 hours to confirm your account. If it doesn't arrive in a few
         minutes, check your spam folder.
       </p>
-    </>
+      <p className="mt-7">
+        <TextLink to="/auth/sign-in">Back to sign in</TextLink>
+      </p>
+    </SplitPage>
   );
 }

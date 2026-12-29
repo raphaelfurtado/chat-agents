@@ -100,6 +100,10 @@ bun run infra:down
   - Mimir: http://localhost:9009
 - **PostgreSQL** (`docker-compose.yml`): `postgresql://postgres:postgres@127.0.0.1:5432/chat_agents`. Os dados ficam no volume `postgres-data`; para abrir um terminal SQL, use `docker compose exec postgres psql -U postgres chat_agents`.
 
+### MCP do Playwright
+
+O `.mcp.json` também registra o MCP do Playwright, usado para os screenshots de `.screenshots/` (ver [QA](.docs/QA.md#screenshots-das-telas)). Não precisa de configuração; na primeira vez, o Claude Code pede aprovação do servidor.
+
 ### MCP do Grafana
 
 O `.mcp.json` registra o MCP do Grafana para o Claude Code, em modo somente leitura. Cada dev usa o token do próprio Grafana local:

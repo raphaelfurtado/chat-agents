@@ -41,7 +41,7 @@ test("signing in lands on the home page and signing out returns to sign in", asy
     page.getByRole("heading", { level: 1, name: "Sign in to chat-agents" }),
   ).toBeVisible();
   await page.getByLabel("Email").fill("Ada@Example.com");
-  await page.getByLabel("Password").fill("analytical-engine");
+  await page.getByLabel("Password", { exact: true }).fill("analytical-engine");
   await page.getByRole("button", { name: "Sign in" }).click();
 
   await expect(page).toHaveURL(/\/app$/);
@@ -65,11 +65,11 @@ test("invalid credentials are announced and the person stays on the page", async
 
   await page.goto("/auth/sign-in");
   await page.getByLabel("Email").fill("ada@example.com");
-  await page.getByLabel("Password").fill("wrong-password");
+  await page.getByLabel("Password", { exact: true }).fill("wrong-password");
   await page.getByRole("button", { name: "Sign in" }).click();
 
   await expect(page.getByRole("alert")).toHaveText("Invalid email or password");
-  await expect(page.getByLabel("Password")).toBeFocused();
+  await expect(page.getByLabel("Password", { exact: true })).toBeFocused();
   await expect(page).toHaveURL(/\/auth\/sign-in$/);
 });
 

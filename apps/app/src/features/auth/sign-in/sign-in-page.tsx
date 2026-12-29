@@ -1,10 +1,15 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useRef, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { useLocation, useNavigate } from "react-router";
+import { PageHeading, PageIntro } from "@/components/page-heading";
+import { SplitPage } from "@/components/split-page";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { TextLink } from "@/components/ui/text-link";
 import { ApiError, fieldErrorsFrom, postJson } from "@/lib/api-client";
 import { SESSION_QUERY_KEY, type SessionUser } from "../session/session";
-import { FormField } from "../sign-up/form-field";
+import { FormField } from "../form-field";
+import { PasswordField } from "../password-field";
 import {
   SIGN_IN_FIELDS,
   type SignInField,
@@ -96,17 +101,18 @@ export function SignInPage() {
     signIn.isError && !fieldErrorsFrom(signIn.error) ? signInErrorMessage(signIn.error) : null;
 
   return (
-    <>
+    <SplitPage
+      scene="open"
+      caption="Bring a decision to the table. Your experts answer with your company's own data."
+    >
       <title>Sign in | chat-agents</title>
-      <h1 className="text-3xl font-semibold tracking-tight text-balance">Sign in to chat-agents</h1>
-      <p className="mt-2 text-[15px] text-muted-foreground text-pretty">
-        Use the email and password of your confirmed account.
-      </p>
+      <PageHeading>Sign in to chat-agents</PageHeading>
+      <PageIntro>Use the email and password of your confirmed account.</PageIntro>
 
       {passwordReset ? (
-        <output className="mt-6 block rounded-md border border-ring/30 bg-mint-cream px-3 py-2 text-sm text-pretty">
+        <Alert variant="success" className="mt-6">
           Your password has been changed. Sign in with your new password.
-        </output>
+        </Alert>
       ) : null}
 
       <form ref={formRef} noValidate onSubmit={handleSubmit} className="mt-8 grid gap-5">
@@ -120,46 +126,33 @@ export function SignInPage() {
           placeholder="you@company.com…"
           error={errors.email}
         />
-        <div>
-          <FormField
+        <div className="relative">
+          <PasswordField
             ref={passwordRef}
             name="password"
             label="Password"
-            type="password"
             autoComplete="current-password"
             error={errors.password}
           />
-          <Link
+          {/* After the field in the tab order, next to the label on screen. */}
+          <TextLink
             to="/auth/forgot-password"
-            className={buttonVariants({ variant: "link", className: "mt-1 h-auto px-0" })}
+            className="absolute top-0 right-0 text-[0.9375rem] leading-6"
           >
             Forgot password?
-          </Link>
+          </TextLink>
         </div>
 
-        {formError ? (
-          <p
-            role="alert"
-            className="rounded-md border border-destructive/30 bg-soft-blush px-3 py-2 text-sm text-destructive"
-          >
-            {formError}
-          </p>
-        ) : null}
+        {formError ? <Alert variant="error">{formError}</Alert> : null}
 
-        <Button type="submit" size="lg" className="mt-1 w-full" disabled={signIn.isPending}>
+        <Button type="submit" size="lg" className="mt-2 w-full" pending={signIn.isPending}>
           {signIn.isPending ? "Signing in…" : "Sign in"}
         </Button>
       </form>
 
-      <p className="mt-6 text-sm text-muted-foreground">
-        New to chat-agents?{" "}
-        <Link
-          to="/auth/sign-up"
-          className={buttonVariants({ variant: "link", className: "h-auto px-0" })}
-        >
-          Create an account
-        </Link>
+      <p className="mt-7 text-muted-foreground">
+        New to chat-agents? <TextLink to="/auth/sign-up">Create an account</TextLink>
       </p>
-    </>
+    </SplitPage>
   );
 }

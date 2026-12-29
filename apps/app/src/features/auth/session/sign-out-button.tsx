@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { postJson } from "@/lib/api-client";
 import { isUnauthorized, SESSION_QUERY_KEY } from "./session";
@@ -29,15 +30,15 @@ export function SignOutButton() {
       <Button
         variant="outline"
         size="sm"
-        disabled={signOut.isPending}
+        pending={signOut.isPending}
         onClick={() => signOut.mutate()}
       >
         {signOut.isPending ? "Signing out…" : "Sign out"}
       </Button>
       {failed ? (
-        <p role="alert" className="basis-full text-right text-sm text-destructive">
+        <Alert variant="error" className="basis-full">
           We couldn't sign you out. Check your connection and try again.
-        </p>
+        </Alert>
       ) : null}
     </>
   );

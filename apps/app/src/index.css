@@ -1,11 +1,28 @@
 @import "tailwindcss";
 
 @font-face {
-  font-family: "Geist";
-  src: url("./assets/fonts/GeistVF.woff") format("woff");
-  font-weight: 100 900;
+  font-family: "Schibsted Grotesk";
+  src: url("./assets/fonts/SchibstedGrotesk-latin-ext.woff2") format("woff2");
+  font-weight: 400 900;
   font-style: normal;
   font-display: swap;
+  unicode-range:
+    U+D, U+20, U+A0, U+100-130, U+132-151, U+154-17E, U+18F, U+192, U+19D, U+1CD-1CE, U+1E6-1E7,
+    U+1EA-1EB, U+1FA-1FF, U+218-21B, U+232-233, U+237, U+259, U+272, U+2BC, U+2C7, U+2DD, U+300-301,
+    U+303-304, U+308, U+323, U+1E80-1E85, U+1E9E, U+1EF2-1EF3, U+1EF8-1EF9, U+2020, U+20A9,
+    U+20B9-20BA, U+20BD, U+20BF, U+2113;
+}
+
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("./assets/fonts/SchibstedGrotesk-latin.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+D, U+20-7E, U+A0-AC, U+AE-FF, U+131, U+152-153, U+1FA-1FB, U+2BB-2BC, U+2C6, U+2DA, U+2DC,
+    U+300-301, U+303-304, U+308, U+30A, U+323, U+2013-2014, U+2018-201A, U+201C-201E, U+2022,
+    U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
 }
 
 @font-face {
@@ -28,45 +45,87 @@
   --pale-sky: #bcd4e6;
   --powder-blue: #99c1de;
 
-  --background: var(--linen);
-  --foreground: #171717;
-  --card: var(--parchment);
-  --card-foreground: var(--foreground);
-  --popover: var(--linen);
-  --popover-foreground: var(--foreground);
-  --primary: var(--powder-blue);
-  --primary-foreground: var(--foreground);
-  --secondary: var(--mint-cream);
-  --secondary-foreground: var(--foreground);
-  --muted: var(--parchment);
-  --muted-foreground: #5c5a54;
-  --accent: var(--petal-frost);
-  --accent-foreground: var(--foreground);
-  --destructive: #a63d40;
+  /* Neutrals and actions: cool, darker relatives of alice-blue and powder-blue. */
+  --paper: #f6f9fb;
+  --mist: #e9f0f4;
+  --ink: #17324a;
+  --slate: #50667a;
+  --harbor: #24577a;
+  --harbor-deep: #1b4562;
+
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: #ffffff;
+  --card-foreground: var(--ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--ink);
+  --primary: var(--harbor);
+  --primary-hover: var(--harbor-deep);
+  --primary-foreground: #ffffff;
+  --secondary: var(--alice-blue);
+  --secondary-foreground: var(--ink);
+  --muted: var(--mist);
+  --muted-foreground: var(--slate);
+  --accent: var(--mist);
+  --accent-foreground: var(--ink);
+  --destructive: #9b3237;
   --destructive-foreground: #ffffff;
-  --border: var(--powder-petal);
-  /* Darker than the pastel palette so field borders and focus rings reach 3:1 (WCAG 1.4.11). */
-  --input: #8f8279;
-  --ring: #3f6f91;
+  --destructive-surface: var(--soft-blush);
+  --success-surface: var(--mint-cream);
+  --border: var(--alice-blue);
+  /* Field borders and focus rings need 3:1 (WCAG 1.4.11). */
+  --input: #7b8f9f;
+  --ring: var(--harbor);
+  /* Each expert keeps one color everywhere. */
+  --expert-ceo: var(--pale-sky);
+  --expert-cmo: var(--petal-frost);
+  --expert-cto: var(--light-cyan);
   --chart-1: var(--powder-blue);
   --chart-2: var(--petal-frost);
   --chart-3: var(--light-cyan);
   --chart-4: var(--mint-cream);
   --chart-5: var(--powder-petal);
-  --radius: 0.75rem;
-  --sidebar: var(--linen);
-  --sidebar-foreground: var(--foreground);
-  --sidebar-primary: var(--powder-blue);
-  --sidebar-primary-foreground: var(--foreground);
-  --sidebar-accent: var(--mint-cream);
-  --sidebar-accent-foreground: var(--foreground);
-  --sidebar-border: var(--powder-petal);
-  --sidebar-ring: var(--powder-blue);
+  --radius: 0.625rem;
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--harbor);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--mist);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--alice-blue);
+  --sidebar-ring: var(--harbor);
 }
 
 @theme inline {
-  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Type scale: page title (phone, desktop), section title, table caption. */
+  --text-title: 2rem;
+  --text-title--line-height: 1.1;
+  --text-title--letter-spacing: -0.03em;
+  --text-title--font-weight: 750;
+  --text-title-lg: 2.5rem;
+  --text-title-lg--line-height: 1.08;
+  --text-title-lg--letter-spacing: -0.03em;
+  --text-title-lg--font-weight: 750;
+  --text-section: 1.25rem;
+  --text-section--line-height: 1.3;
+  --text-section--letter-spacing: -0.015em;
+  --text-section--font-weight: 700;
+  --text-caption: 1.375rem;
+  --text-caption--line-height: 1.3;
+  --text-caption--letter-spacing: -0.015em;
+  --text-caption--font-weight: 600;
+
+  --animate-take-seat: take-seat 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+  @keyframes take-seat {
+    from {
+      opacity: 0;
+      transform: translateY(28px);
+    }
+  }
 
   --color-powder-petal: var(--powder-petal);
   --color-linen: var(--linen);
@@ -86,6 +145,7 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -95,6 +155,11 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-surface: var(--destructive-surface);
+  --color-success-surface: var(--success-surface);
+  --color-expert-ceo: var(--expert-ceo);
+  --color-expert-cmo: var(--expert-cmo);
+  --color-expert-cto: var(--expert-cto);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -131,5 +196,15 @@
 
   body {
     @apply bg-background font-sans text-foreground antialiased;
+  }
+
+  a,
+  button {
+    touch-action: manipulation;
+  }
+
+  /* PasswordField has its own show/hide control. */
+  input::-ms-reveal {
+    display: none;
   }
 }
