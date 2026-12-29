@@ -2,7 +2,7 @@
 
 - **Spec:** `./.specs/013-ui-redesign.md`
 - **Data:** 2026-12-28
-- **Status:** em andamento — implementado; aguardando a aprovação final do usuário (CA-05)
+- **Status:** concluído
 
 ## Resumo
 
