@@ -38,7 +38,7 @@ chat-agents/
 │     │  ├─ components/          # SplitPage, RoundTable, Brand e outras composições
 │     │  ├─ components/ui/       # base shadcn/ui (Button, Input, Label, Alert, TextLink, Spinner)
 │     │  ├─ lib/                 # cn (utils.ts) e cliente HTTP (api-client.ts)
-│     │  ├─ assets/fonts/        # Schibsted Grotesk e Geist Mono
+│     │  ├─ assets/fonts/        # Besley, Schibsted Grotesk e Geist Mono
 │     │  └─ test/setup.ts
 │     ├─ e2e/sign-up.spec.ts     # Playwright do fluxo de sign-up (API interceptada)
 │     ├─ e2e/confirm-account.spec.ts # Playwright da confirmação e da área privada (API interceptada)

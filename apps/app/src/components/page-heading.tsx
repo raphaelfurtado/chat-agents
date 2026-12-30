@@ -4,7 +4,7 @@ import type { ComponentProps } from "react";
 export function PageHeading({ children, ...props }: Omit<ComponentProps<"h1">, "className">) {
   return (
     <h1
-      className="text-title text-balance break-words focus:outline-none lg:text-title-lg"
+      className="font-display text-title text-balance break-words focus:outline-none lg:text-title-lg"
       {...props}
     >
       {children}

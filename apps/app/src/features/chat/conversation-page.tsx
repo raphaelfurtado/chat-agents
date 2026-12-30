@@ -112,7 +112,7 @@ function Chat({ conversation, experts }: { conversation: Conversation; experts: 
       <title>Chat | chat-agents</title>
       <h1 className="sr-only">Chat with your experts</h1>
       {/* The space at the end keeps the floating button off the last message. */}
-      <ol className="mx-auto w-full max-w-3xl flex-1 space-y-8 pt-9 pb-24 sm:pt-12">
+      <ol className="mx-auto w-full max-w-180 flex-1 space-y-8 pt-9 pb-24 sm:pt-12">
         {messages.map((message) => (
           <li key={message.id}>
             {message.role === "person" ? (

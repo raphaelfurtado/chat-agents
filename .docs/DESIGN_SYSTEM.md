@@ -24,8 +24,8 @@
     - `Markdown` é o único lugar que exibe texto de modelos. HTML vira texto, links `javascript:` perdem o endereço e imagens não são carregadas. Não use `dangerouslySetInnerHTML` nem outro renderizador.
   - `src/features/sources/`: `SourcesPanel`, um `<dialog>` nativo aberto com `showModal()`.
   - Ícones via `lucide-react`.
-- **Tokens**: paleta pastel, neutros e cor de ação de [DESIGN.md](./DESIGN.md) mapeados para tokens semânticos (`--background`, `--primary`, `--primary-hover`, `--secondary`, `--muted`, `--accent`, `--destructive`, `--destructive-surface`, `--success-surface`, `--expert-*`, `--border`, `--input`, `--ring`, `--chart-*`, `--sidebar-*`) e expostos ao Tailwind via `@theme inline`. As 10 cores da paleta também são utilitários (`bg-mint-cream`, `bg-petal-frost` etc.). Cantos: `--radius` de `0.625rem`. Tema **claro apenas** (sem dark mode).
-- **Fontes**: Schibsted Grotesk e Geist Mono, carregadas via `@font-face` em `src/index.css` a partir de `src/assets/fonts/`.
+- **Tokens**: paleta pastel, neutros e cor de ação de [DESIGN.md](./DESIGN.md) mapeados para tokens semânticos (`--background`, `--primary`, `--primary-hover`, `--secondary`, `--muted`, `--accent`, `--destructive`, `--destructive-surface`, `--success-surface`, `--expert-*`, `--border`, `--input`, `--ring`, `--chart-*`, `--sidebar-*`) e expostos ao Tailwind via `@theme inline`. As 10 cores da paleta também são utilitários (`bg-mint-cream`, `bg-petal-frost` etc.). Cantos: `--radius` de `0.375rem`. Tema **claro apenas** (sem dark mode).
+- **Fontes**: Besley (títulos), Schibsted Grotesk (texto) e Geist Mono (código), carregadas via `@font-face` em `src/index.css` a partir de `src/assets/fonts/`.
 - **`@repo/ui`** (`packages/ui`): componentes compartilhados, exportados por `@repo/ui/<nome>` → `packages/ui/src/<nome>.tsx`. Hoje contém `button.tsx` (`Button`, que recebe `appName`), `card.tsx` (`Card`) e `code.tsx` (`Code`) como stubs iniciais. O `apps/app` importa `@repo/ui/button` (coberto por teste).
 - O app é uma SPA React + Vite: componentes rodam no cliente, sem diretiva `"use client"`.
 

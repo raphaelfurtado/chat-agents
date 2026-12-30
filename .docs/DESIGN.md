@@ -2,26 +2,25 @@
 
 ## Direção visual
 
-**Conceito: a mesa.** O produto reúne especialistas em torno de uma decisão, com os documentos da empresa na mesa. A mesa redonda vista de cima (`RoundTable`) é o elemento marcante, e o lugar da pessoa conta onde ela está no fluxo:
+**Conceito: a mesa.** O produto reúne especialistas em torno de uma decisão, com os documentos da empresa na mesa. A mesa redonda vista de cima (`RoundTable`) ilustra as telas fora da área privada, e o lugar da pessoa conta onde ela está no fluxo:
 
-| Cena      | Quando usar                                     | Mesa                                                                            |
-| --------- | ----------------------------------------------- | ------------------------------------------------------------------------------- |
-| `open`    | Sign in, sign up, recuperação de senha          | Documentos na mesa; lugar "You" só contorno                                     |
-| `mail`    | "Check your email"                              | Uma carta no lugar dos documentos                                               |
-| `joining` | Confirmando a conta                             | Lugar preenchido em `powder-blue`                                               |
-| `empty`   | Link inválido, falha ao verificar a sessão, 404 | Mesa sem documentos; lugar vazio                                                |
-| `seated`  | Home                                            | Lugar ocupado, com o nome da pessoa e os nove experts; o escolhido tem contorno |
+| Cena      | Quando usar                                     | Mesa                                        |
+| --------- | ----------------------------------------------- | ------------------------------------------- |
+| `open`    | Sign in, sign up, recuperação de senha          | Documentos na mesa; lugar "You" só contorno |
+| `mail`    | "Check your email"                              | Uma carta no lugar dos documentos           |
+| `joining` | Confirmando a conta                             | Lugar preenchido em `butter`                |
+| `empty`   | Link inválido, falha ao verificar a sessão, 404 | Mesa sem documentos; lugar vazio            |
 
 Princípios:
 
-1. A mesa é a única ousadia. Formulários, navegação e textos ficam discretos.
-2. Cor tem significado: pastel identifica especialistas e estados; azul-escuro é ação.
+1. A cor da tela é a de quem está com a palavra: na home, a mesa e o seletor usam a cor do expert escolhido. O resto é neutro.
+2. Cor tem significado: pastel identifica especialistas e estados; verde-escuro é a mesa e a ação.
 3. Há uma ação principal por tela.
 4. Conteúdo alinhado à esquerda.
-5. O único movimento decorativo é a pessoa ocupar o lugar na home. Com `prefers-reduced-motion`, ele não ocorre.
+5. O único movimento decorativo é a mesa chegar ao lugar quando a home abre. Escolher um expert encosta a cadeira dele e muda a cor da mesa em 200 ms. Com `prefers-reduced-motion`, nada disso se move.
 6. **Somente tema claro (light theme)** — não implementar dark theme nem `prefers-color-scheme: dark`.
 
-Os screenshots de antes e depois do redesign estão em `.screenshots/` (spec `013`, [ADR 0016](../.adrs/0016-ui-redesign.md)).
+As capturas `.screenshots/` da spec `013` ([ADR 0016](../.adrs/0016-ui-redesign.md)) mostram a paleta azul anterior; as `chat-*`, a atual.
 
 ## Paleta de cores
 
@@ -57,16 +56,17 @@ Os screenshots de antes e depois do redesign estão em `.screenshots/` (spec `01
 
 ### Neutros e ação
 
-Tons frios, mais escuros, da família de `alice-blue` e `powder-blue`:
+Tons de pedra, para a cor do expert se destacar, e o verde de uma mesa de reunião:
 
-| Token         | HEX       | Uso                                  |
-| ------------- | --------- | ------------------------------------ |
-| `paper`       | `#f6f9fb` | Fundo da página                      |
-| `mist`        | `#e9f0f4` | Superfície discreta, hover           |
-| `ink`         | `#17324a` | Texto                                |
-| `slate`       | `#50667a` | Texto secundário                     |
-| `harbor`      | `#24577a` | Ação principal, links e anel de foco |
-| `harbor-deep` | `#1b4562` | Hover da ação e dos links            |
+| Token       | HEX       | Uso                                        |
+| ----------- | --------- | ------------------------------------------ |
+| `paper`     | `#f7f7f4` | Fundo da página                            |
+| `mist`      | `#ecede7` | Superfície discreta, hover                 |
+| `stone`     | `#e2e5dc` | Balão da pessoa, painel do login           |
+| `ink`       | `#1b2420` | Texto                                      |
+| `slate`     | `#56605a` | Texto secundário                           |
+| `felt`      | `#1f4d3f` | Mesa, ação principal, links e anel de foco |
+| `felt-deep` | `#143329` | Hover da ação e dos links                  |
 
 Cada especialista tem uma cor fixa, no token `--expert-<id>`: CEO `pale-sky`, CMO `petal-frost`, CTO `light-cyan` e as seis abaixo, criadas só para isso. A cor nunca aparece sozinha: o nome do expert está sempre dentro dela.
 
@@ -85,51 +85,52 @@ Em `apps/app/src/index.css`, esses valores alimentam os tokens semânticos do sh
 
 ### Contraste medido
 
-| Combinação                                  | Contraste | Mínimo |
-| ------------------------------------------- | --------- | ------ |
-| Texto `ink` sobre `paper`                   | 12,48     | 4,5    |
-| Texto `ink` sobre `mist`                    | 11,46     | 4,5    |
-| Texto `ink` sobre `alice-blue` (painel)     | 10,00     | 4,5    |
-| Texto `ink` sobre `pale-sky`                | 8,61      | 4,5    |
-| Texto `ink` sobre `petal-frost`             | 9,66      | 4,5    |
-| Texto `ink` sobre `light-cyan`              | 9,34      | 4,5    |
-| Texto `ink` sobre `butter`                  | 10,32     | 4,5    |
-| Texto `ink` sobre `pistachio`               | 9,76      | 4,5    |
-| Texto `ink` sobre `lilac`                   | 8,76      | 4,5    |
-| Texto `ink` sobre `apricot`                 | 9,17      | 4,5    |
-| Texto `ink` sobre `seafoam`                 | 8,72      | 4,5    |
-| Texto `ink` sobre `coral`                   | 7,60      | 4,5    |
-| Texto `ink` sobre `powder-blue`             | 6,93      | 4,5    |
-| Texto `ink` sobre `mint-cream` (sucesso)    | 10,41     | 4,5    |
-| Texto `slate` sobre `paper`                 | 5,64      | 4,5    |
-| Texto `slate` sobre branco (placeholder)    | 5,96      | 4,5    |
-| Link `harbor` sobre `paper`                 | 7,30      | 4,5    |
-| Link `harbor` sobre `mist`                  | 6,71      | 4,5    |
-| Link em hover `harbor-deep` sobre `paper`   | 9,58      | 4,5    |
-| Branco sobre `harbor` (botão)               | 7,72      | 4,5    |
-| Branco sobre `harbor-deep` (botão em hover) | 10,12     | 4,5    |
-| Erro sobre `soft-blush`                     | 5,91      | 4,5    |
-| Erro sobre `paper`                          | 6,84      | 4,5    |
-| Borda de campo `#7b8f9f` sobre branco       | 3,35      | 3      |
-| Borda de campo `#7b8f9f` sobre `paper`      | 3,17      | 3      |
-| Anel de foco `harbor` sobre `paper`         | 7,30      | 3      |
+| Combinação                                | Contraste | Mínimo |
+| ----------------------------------------- | --------- | ------ |
+| Texto `ink` sobre `paper`                 | 14,82     | 4,5    |
+| Texto `ink` sobre `mist`                  | 13,51     | 4,5    |
+| Texto `ink` sobre `stone`                 | 12,48     | 4,5    |
+| Texto `ink` sobre `pale-sky`              | 10,38     | 4,5    |
+| Texto `ink` sobre `petal-frost`           | 11,65     | 4,5    |
+| Texto `ink` sobre `light-cyan`            | 11,26     | 4,5    |
+| Texto `ink` sobre `butter`                | 12,44     | 4,5    |
+| Texto `ink` sobre `pistachio`             | 11,76     | 4,5    |
+| Texto `ink` sobre `lilac`                 | 10,56     | 4,5    |
+| Texto `ink` sobre `apricot`               | 11,06     | 4,5    |
+| Texto `ink` sobre `seafoam`               | 10,51     | 4,5    |
+| Texto `ink` sobre `coral`                 | 9,17      | 4,5    |
+| Texto `ink` sobre `mint-cream` (sucesso)  | 12,55     | 4,5    |
+| Texto `slate` sobre `paper`               | 6,08      | 4,5    |
+| Texto `slate` sobre `mist`                | 5,54      | 4,5    |
+| Texto `slate` sobre branco (placeholder)  | 6,53      | 4,5    |
+| Link `felt` sobre `paper`                 | 8,93      | 4,5    |
+| Link em hover `felt-deep` sobre `paper`   | 12,74     | 4,5    |
+| Branco sobre `felt` (botão)               | 9,58      | 4,5    |
+| Branco sobre `felt-deep` (botão em hover) | 13,68     | 4,5    |
+| Erro sobre `soft-blush`                   | 5,91      | 4,5    |
+| Erro sobre `paper`                        | 6,73      | 4,5    |
+| Borda de campo `#7a857e` sobre branco     | 3,83      | 3      |
+| Borda de campo `#7a857e` sobre `paper`    | 3,57      | 3      |
+| Anel de foco `felt` sobre `paper`         | 8,93      | 3      |
+| Anel de foco `felt` sobre `coral`         | 5,52      | 3      |
 
 ## Uso e acessibilidade
 
-- Como a paleta é clara e de baixo contraste, use-a em fundos, superfícies, bordas e estados; para texto, garanta contraste mínimo **WCAG AA** (4,5:1 para texto normal). O foreground padrão é `ink` (`#17324a`). `powder-blue` e os demais pastéis nunca são cor de texto.
+- Como a paleta é clara e de baixo contraste, use-a em fundos, superfícies, bordas e estados; para texto, garanta contraste mínimo **WCAG AA** (4,5:1 para texto normal). O foreground padrão é `ink` (`#1b2420`). `powder-blue` e os demais pastéis nunca são cor de texto.
 - Todo componente deve ser acessível (ver [DEVELOPMENT.md](./DEVELOPMENT.md)) e responsivo (desktop, tablet, mobile).
 - A base de componentes e tokens está em [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md).
 
 ## Tipografia
 
-- **Schibsted Grotesk** variável (`--font-sans`, pesos 400 a 900) em toda a interface. Licença SIL OFL 1.1, em `assets/fonts/SchibstedGrotesk-LICENSE.txt`.
-- **Geist Mono** (`--font-mono`) para código e dados técnicos.
-- Arquivos em `apps/app/src/assets/fonts/`, carregados via `@font-face` em `index.css` com `font-display: swap`. Os subconjuntos `latin` e `latin-ext` são separados, e o `latin` tem preload no `index.html`.
+- **Besley** variável (`--font-display`, utilitário `font-display`): títulos, marca e nome dos experts. Lembra a letra de uma plaquinha de mesa. Licença em `assets/fonts/Besley-LICENSE.txt`.
+- **Schibsted Grotesk** variável (`--font-sans`): texto, campos e botões. Licença em `assets/fonts/SchibstedGrotesk-LICENSE.txt`.
+- **Geist Mono** (`--font-mono`): código e dados técnicos.
+- As duas primeiras usam a SIL OFL 1.1. Os arquivos ficam em `apps/app/src/assets/fonts/`, carregados por `@font-face` em `index.css` com `font-display: swap`. Os subconjuntos `latin` têm preload no `index.html`.
 
 | Utilitário      | Tamanho  | Peso | Uso                   |
 | --------------- | -------- | ---- | --------------------- |
-| `text-title`    | 2rem     | 750  | `h1` até `lg`         |
-| `text-title-lg` | 2.5rem   | 750  | `h1` a partir de `lg` |
+| `text-title`    | 2rem     | 700  | `h1` até `lg`         |
+| `text-title-lg` | 2.5rem   | 700  | `h1` a partir de `lg` |
 | `text-section`  | 1.25rem  | 700  | `h2`                  |
 | `text-caption`  | 1.375rem | 600  | Frase abaixo da mesa  |
 | `text-base`     | 1rem     | 400  | Texto e campos        |
@@ -138,8 +139,11 @@ Esses utilitários não devem passar pelo `cn` junto com `text-<cor>`: o `tailwi
 
 ## Chat
 
-- **Coluna única.** A pergunta da pessoa fica à direita, em `secondary`; a resposta não tem balão e começa pelo nome do expert, na cor dele.
-- **Barra inferior** (`Composer`): seletor de expert, escopo da busca, fontes anexadas, texto e envio. Durante a resposta, o botão de envio vira o de interromper.
+- **Regras de referência:** grupo Chat, subtipo Assistente Focado, da skill `adaptive-ui`. O resumo está em [DESIGN.md](../DESIGN.md), na raiz.
+- **Home** (`ExpertTable`): a mesa é a interface. As cadeiras são os nove experts, em um grupo de opções que funciona com as setas do teclado. A escolhida se funde à mesa. Sobre ela ficam o nome, a descrição e a pauta, uma folha com as perguntas sugeridas. A barra é o lugar da pessoa, na borda de baixo. Até `lg`, as cadeiras formam uma fileira no topo; em telas pequenas, ela rola para os lados.
+- **Conversa em coluna única de 720px**, a mesma largura da barra. A pergunta da pessoa fica à direita, em `secondary`; a resposta não tem balão e começa pelo nome do expert, na cor dele.
+- **Barra inferior** (`Composer`): seletor de expert, sempre igual à cadeira escolhida, escopo da busca, fontes anexadas, texto e envio. Durante a resposta, o botão de envio vira o de interromper.
+- **Código, citações e cópia:** o bloco de código mostra a linguagem, copia em um clique e rola por dentro. Citações e fontes têm só uma borda lateral. A resposta pode ser copiada depois que termina (`CopyButton`).
 - **Botão flutuante:** abre o painel de fontes. Fica acima da barra, e a conversa termina com espaço para ele não cobrir a última mensagem.
 - **Estados:** toda resposta que não terminou bem diz o que houve e oferece "Try again".
 - **Leitores de tela:** um aviso no início e outro no fim da resposta, nunca a cada trecho.
@@ -148,4 +152,4 @@ As capturas estão em `.screenshots/chat-*`.
 
 ## Marca
 
-O símbolo é a mesa vista de cima, com quatro lugares: três coloridos e um azul-escuro, o da pessoa. Use o componente `Brand` (símbolo e nome). O mesmo desenho está em `apps/app/public/favicon.svg`; mude os dois juntos. No cabeçalho privado em telas pequenas, só o símbolo aparece, e o nome continua disponível para leitores de tela.
+O símbolo é a mesa vista de cima, com quatro lugares: três coloridos e um quase preto, o da pessoa. Use o componente `Brand` (símbolo e nome). O mesmo desenho está em `apps/app/public/favicon.svg`; mude os dois juntos. No cabeçalho privado em telas pequenas, só o símbolo aparece, e o nome continua disponível para leitores de tela.

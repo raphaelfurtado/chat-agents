@@ -1,8 +1,30 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { Markdown } from "./markdown";
 
 describe("Markdown", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("names the language of a code block and copies it", async () => {
+    const writeText = vi.fn<(text: string) => Promise<void>>(async () => undefined);
+    vi.stubGlobal("navigator", { clipboard: { writeText } });
+    render(<Markdown>{"```sql\nselect 1;\n```"}</Markdown>);
+
+    expect(screen.getByText("sql")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Copy code" }));
+
+    expect(await screen.findByText("Copied")).toBeInTheDocument();
+    expect(writeText).toHaveBeenCalledWith("select 1;");
+  });
+
+  it("says when the browser does not let it copy", async () => {
+    vi.stubGlobal("navigator", {});
+    render(<Markdown>{"```\nplain\n```"}</Markdown>);
+    fireEvent.click(screen.getByRole("button", { name: "Copy code" }));
+
+    expect(await screen.findByText("Couldn't copy")).toBeInTheDocument();
+  });
+
   it("never turns HTML from the model into elements", () => {
     const { container } = render(
       <Markdown>

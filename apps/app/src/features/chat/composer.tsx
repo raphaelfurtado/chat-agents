@@ -51,6 +51,7 @@ export function Composer({
   const notReady = attached.find(({ status }) => status !== "ready");
   const characters = text.trim().length;
   const tooLong = characters > MAX_MESSAGE_CHARACTERS;
+  const expert = experts.find(({ id }) => id === expertId);
   const canSend = characters > 0 && !tooLong && !notReady && !sending && !onStop;
 
   async function send() {
@@ -67,19 +68,19 @@ export function Composer({
   return (
     <div
       data-composer
-      className="sticky bottom-0 z-10 -mx-5 border-t border-border bg-card px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:mx-0 sm:rounded-t-xl sm:border-x"
+      className="sticky bottom-0 z-10 -mx-5 border-t border-border bg-card px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:mx-0 sm:w-[min(100%+2.5rem,47.5rem)] sm:self-center sm:rounded-t-xl sm:border-x"
     >
       <Button
         size="icon"
         aria-label="Add sources"
         title="Add sources"
-        className="absolute right-5 bottom-full mb-4 size-13 rounded-full shadow-lg sm:right-0"
+        className="absolute right-5 bottom-full mb-4 size-12 rounded-xl shadow-md"
         onClick={() => dialogRef.current?.showModal()}
       >
         <Plus aria-hidden="true" className="size-6!" />
       </Button>
       <form
-        className="mx-auto max-w-3xl space-y-2.5"
+        className="space-y-3"
         onSubmit={(event) => {
           event.preventDefault();
           void send();
@@ -95,17 +96,18 @@ export function Composer({
               id={expertSelectId}
               value={expertId}
               onChange={(event) => onChangeExpert(event.target.value)}
-              className="h-10 w-full truncate appearance-none rounded-full border border-input bg-card pr-10 pl-4 font-semibold text-foreground transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+              style={{ backgroundColor: expert ? `var(--${expert.color})` : undefined }}
+              className="h-10 w-full truncate pointer-coarse:h-11 appearance-none rounded-lg border border-foreground/40 bg-card pr-10 pl-4 font-display font-semibold text-foreground transition-colors hover:border-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
             >
               {experts.map(({ id, name }) => (
-                <option key={id} value={id}>
+                <option key={id} value={id} className="bg-card font-sans">
                   {name}
                 </option>
               ))}
             </select>
             <ChevronDown
               aria-hidden="true"
-              className="pointer-events-none absolute top-3 right-3.5 size-4"
+              className="pointer-events-none absolute inset-y-0 right-4 my-auto size-4"
             />
           </div>
           <p className="order-last min-w-0 basis-full text-[0.9375rem] text-muted-foreground empty:hidden sm:order-none sm:flex-1 sm:basis-0">
@@ -124,7 +126,7 @@ export function Composer({
             ))}
           </ul>
         ) : null}
-        <div className="flex items-end gap-2.5">
+        <div className="flex items-end gap-2 rounded-xl border border-input bg-card p-2 transition-colors hover:border-foreground has-[textarea:focus-visible]:border-ring has-[textarea:focus-visible]:ring-2 has-[textarea:focus-visible]:ring-ring has-[textarea[aria-invalid]]:border-destructive">
           <label htmlFor={textId} className="sr-only">
             Message
           </label>
@@ -139,7 +141,7 @@ export function Composer({
             aria-describedby={hintId}
             onChange={(event) => setText(event.target.value)}
             onKeyDown={handleKeyDown}
-            className="field-sizing-content max-h-48 min-h-17 min-w-0 flex-1 resize-none rounded-lg border border-input bg-card px-3.5 py-2.5 text-base leading-6 placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-invalid:border-destructive"
+            className="field-sizing-content max-h-48 min-h-16 min-w-0 flex-1 resize-none bg-transparent px-2 py-2 text-base leading-6 placeholder:text-muted-foreground focus-visible:outline-none"
           />
           {onStop ? (
             <Button
@@ -209,14 +211,14 @@ function hintFor(tooLong: boolean, characters: number, notReady: Source | undefi
 
 function AttachedSource({ source, onDetach }: { source: Source; onDetach: () => void }) {
   return (
-    <li className="flex max-w-full items-center gap-2 rounded-full bg-secondary py-1 pr-1 pl-3 text-[0.9375rem]">
+    <li className="flex max-w-full items-center gap-2 rounded-lg bg-secondary pl-4 text-[0.9375rem]">
       {source.status === "processing" ? <Spinner /> : null}
       <span className="min-w-0 truncate">{source.name}</span>
       <button
         type="button"
         aria-label={`Stop using ${source.name}`}
         onClick={onDetach}
-        className="grid size-7 shrink-0 place-items-center rounded-full transition-colors hover:bg-card focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="grid size-9 shrink-0 pointer-coarse:size-11 place-items-center rounded-lg transition-colors hover:bg-card focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
         <X aria-hidden="true" className="size-4" />
       </button>

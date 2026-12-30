@@ -45,11 +45,11 @@ export function SourcesPanel({ dialogRef, attachedIds, onChangeAttached }: Sourc
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
-      className="ml-auto h-dvh max-h-none w-full max-w-md overscroll-contain bg-card p-0 text-foreground shadow-xl backdrop:bg-foreground/35"
+      className="ml-auto h-dvh max-h-none w-full max-w-md overscroll-contain bg-card p-0 text-foreground shadow-md backdrop:bg-foreground/35"
     >
       <div className="flex min-h-full flex-col gap-7 px-5 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-7">
         <div className="flex items-center justify-between gap-4">
-          <h2 id={titleId} className="text-section">
+          <h2 id={titleId} className="font-display text-section">
             Sources
           </h2>
           <Button
@@ -68,7 +68,7 @@ export function SourcesPanel({ dialogRef, attachedIds, onChangeAttached }: Sourc
             the expert searches all of them.
           </p>
           {sources.isPending ? (
-            <p className="mt-4 flex items-center gap-2.5 text-muted-foreground">
+            <p className="mt-4 flex items-center gap-3 text-muted-foreground">
               <Spinner />
               Loading your sources…
             </p>
@@ -169,7 +169,7 @@ function AddSource({ onAdded }: { onAdded: (added: AddedSource) => void }) {
         </p>
         <label
           htmlFor={fileId}
-          className="mt-2.5 flex cursor-pointer items-center justify-center gap-2.5 rounded-lg border border-dashed border-input px-4 py-6 font-semibold transition-colors hover:bg-accent has-focus-visible:ring-2 has-focus-visible:ring-ring"
+          className="mt-3 flex cursor-pointer items-center justify-center gap-3 rounded-lg border border-dashed border-input px-4 py-6 font-semibold transition-colors hover:bg-accent has-focus-visible:ring-2 has-focus-visible:ring-ring"
         >
           {uploading > 0 ? <Spinner /> : <FileUp aria-hidden="true" className="size-5" />}
           <span aria-hidden="true">
@@ -189,7 +189,7 @@ function AddSource({ onAdded }: { onAdded: (added: AddedSource) => void }) {
       </div>
       <form onSubmit={submitUrl} noValidate>
         <Label htmlFor={urlId}>Add a public web page</Label>
-        <div className="mt-2 flex gap-2.5">
+        <div className="mt-2 flex gap-3">
           <Input
             id={urlId}
             name="url"
@@ -250,7 +250,7 @@ function SourceItem({ source, attached, full, onAttach, onDetach }: SourceItemPr
   const failed = remove.isError || retry.isError;
 
   return (
-    <li className="py-3.5">
+    <li className="py-3">
       <div className="flex items-start gap-3">
         <input
           id={checkboxId}
@@ -258,13 +258,13 @@ function SourceItem({ source, attached, full, onAttach, onDetach }: SourceItemPr
           checked={attached}
           disabled={!attached && (full || source.status === "failed")}
           onChange={() => (attached ? onDetach() : onAttach())}
-          className="mt-1 size-4.5 shrink-0 accent-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+          className="mt-1 size-5 shrink-0 accent-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
         />
         <div className="min-w-0 flex-1">
           <label htmlFor={checkboxId} className="block break-words font-semibold">
             {source.name}
           </label>
-          <p className="mt-0.5 flex items-center gap-2 text-[0.9375rem] text-muted-foreground">
+          <p className="mt-1 flex items-center gap-2 text-[0.9375rem] text-muted-foreground">
             {source.status === "processing" ? (
               <>
                 <Spinner /> Processing…
@@ -287,7 +287,7 @@ function SourceItem({ source, attached, full, onAttach, onDetach }: SourceItemPr
             <Button
               variant="outline"
               size="sm"
-              className="mt-2.5"
+              className="mt-3"
               pending={retry.isPending}
               aria-label={`Try again: ${source.name}`}
               onClick={() => retry.mutate()}
@@ -296,7 +296,7 @@ function SourceItem({ source, attached, full, onAttach, onDetach }: SourceItemPr
             </Button>
           ) : null}
           {confirming ? (
-            <div className="mt-2.5 flex flex-wrap gap-2">
+            <div className="mt-3 flex flex-wrap gap-2">
               <Button
                 variant="destructive"
                 size="sm"

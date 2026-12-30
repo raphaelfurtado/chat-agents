@@ -26,6 +26,27 @@
 }
 
 @font-face {
+  font-family: "Besley";
+  src: url("./assets/fonts/Besley-latin-ext.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+100-130, U+132-151, U+154-17F, U+218-21B, U+237, U+1E80-1E89, U+1E9E, U+1EF2-1EF3;
+}
+
+@font-face {
+  font-family: "Besley";
+  src: url("./assets/fonts/Besley-latin.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A,
+    U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2212, U+2215;
+}
+
+@font-face {
   font-family: "Geist Mono";
   src: url("./assets/fonts/GeistMonoVF.woff") format("woff");
   font-weight: 100 900;
@@ -51,13 +72,14 @@
   --seafoam: #a3dfc0;
   --coral: #f5b5ae;
 
-  /* Neutrals and actions: cool, darker relatives of alice-blue and powder-blue. */
-  --paper: #f6f9fb;
-  --mist: #e9f0f4;
-  --ink: #17324a;
-  --slate: #50667a;
-  --harbor: #24577a;
-  --harbor-deep: #1b4562;
+  /* Stone neutrals, so the color of the expert stands out, and the green of a meeting table. */
+  --paper: #f7f7f4;
+  --mist: #ecede7;
+  --stone: #e2e5dc;
+  --ink: #1b2420;
+  --slate: #56605a;
+  --felt: #1f4d3f;
+  --felt-deep: #143329;
 
   --background: var(--paper);
   --foreground: var(--ink);
@@ -65,10 +87,10 @@
   --card-foreground: var(--ink);
   --popover: #ffffff;
   --popover-foreground: var(--ink);
-  --primary: var(--harbor);
-  --primary-hover: var(--harbor-deep);
+  --primary: var(--felt);
+  --primary-hover: var(--felt-deep);
   --primary-foreground: #ffffff;
-  --secondary: var(--alice-blue);
+  --secondary: var(--stone);
   --secondary-foreground: var(--ink);
   --muted: var(--mist);
   --muted-foreground: var(--slate);
@@ -78,10 +100,10 @@
   --destructive-foreground: #ffffff;
   --destructive-surface: var(--soft-blush);
   --success-surface: var(--mint-cream);
-  --border: var(--alice-blue);
+  --border: #d5d9ce;
   /* Field borders and focus rings need 3:1 (WCAG 1.4.11). */
-  --input: #7b8f9f;
-  --ring: var(--harbor);
+  --input: #7a857e;
+  --ring: var(--felt);
   /* Each expert keeps one color everywhere. */
   --expert-ceo: var(--pale-sky);
   --expert-cmo: var(--petal-frost);
@@ -97,33 +119,34 @@
   --chart-3: var(--light-cyan);
   --chart-4: var(--mint-cream);
   --chart-5: var(--powder-petal);
-  --radius: 0.625rem;
+  --radius: 0.375rem;
   --sidebar: var(--card);
   --sidebar-foreground: var(--ink);
-  --sidebar-primary: var(--harbor);
+  --sidebar-primary: var(--felt);
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: var(--mist);
   --sidebar-accent-foreground: var(--ink);
-  --sidebar-border: var(--alice-blue);
-  --sidebar-ring: var(--harbor);
+  --sidebar-border: #d5d9ce;
+  --sidebar-ring: var(--felt);
 }
 
 @theme inline {
   --font-sans: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Besley", ui-serif, Georgia, serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Type scale: page title (phone, desktop), section title, table caption. */
   --text-title: 2rem;
   --text-title--line-height: 1.1;
-  --text-title--letter-spacing: -0.03em;
-  --text-title--font-weight: 750;
+  --text-title--letter-spacing: -0.02em;
+  --text-title--font-weight: 700;
   --text-title-lg: 2.5rem;
   --text-title-lg--line-height: 1.08;
-  --text-title-lg--letter-spacing: -0.03em;
-  --text-title-lg--font-weight: 750;
+  --text-title-lg--letter-spacing: -0.02em;
+  --text-title-lg--font-weight: 700;
   --text-section: 1.25rem;
   --text-section--line-height: 1.3;
-  --text-section--letter-spacing: -0.015em;
+  --text-section--letter-spacing: -0.01em;
   --text-section--font-weight: 700;
   --text-caption: 1.375rem;
   --text-caption--line-height: 1.3;
@@ -149,6 +172,7 @@
   --color-alice-blue: var(--alice-blue);
   --color-pale-sky: var(--pale-sky);
   --color-powder-blue: var(--powder-blue);
+  --color-butter: var(--butter);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -232,19 +256,19 @@ html:has([data-composer]) {
     @apply break-words;
 
     > * + * {
-      @apply mt-3.5;
+      @apply mt-4;
     }
     h3,
     h4,
     h5 {
-      @apply mt-6 font-bold text-balance;
+      @apply mt-6 font-display font-bold text-balance;
     }
     h3 {
       @apply text-section;
     }
     ul,
     ol {
-      @apply space-y-1.5 pl-6;
+      @apply space-y-2 pl-6;
     }
     li::marker {
       font-variant-numeric: normal;
@@ -257,19 +281,19 @@ html:has([data-composer]) {
     }
     li > ul,
     li > ol {
-      @apply mt-1.5;
+      @apply mt-2;
     }
     a {
       @apply rounded-sm font-semibold text-primary underline underline-offset-4 hover:text-primary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none;
     }
     blockquote {
-      @apply rounded-lg bg-muted px-4 py-3;
+      @apply border-l-2 border-input pl-4 text-muted-foreground;
     }
     code {
       @apply rounded-sm bg-muted px-1 py-0.5 font-mono text-[0.9em];
     }
     pre {
-      @apply overflow-x-auto rounded-lg bg-muted p-4;
+      @apply overflow-x-auto rounded-b-lg p-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none;
     }
     pre code {
       @apply bg-transparent p-0;

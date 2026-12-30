@@ -37,7 +37,7 @@ export function SplitPage({ scene, caption, children }: SplitPageProps) {
             className="absolute -right-11 bottom-0 size-75 sm:right-0 sm:size-90 lg:static lg:size-auto lg:max-h-[70dvh] lg:w-full lg:max-w-160"
           />
           {caption ? (
-            <p className="hidden max-w-[26em] text-center text-caption text-balance lg:block">
+            <p className="hidden max-w-[26em] text-center font-display text-caption text-balance lg:block">
               {caption}
             </p>
           ) : null}

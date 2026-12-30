@@ -1,5 +1,6 @@
 import { Download } from "lucide-react";
 import { memo } from "react";
+import { CopyButton } from "@/components/copy-button";
 import { Alert } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -52,6 +53,11 @@ export const AnswerView = memo(function AnswerView({
           <p className="text-muted-foreground">This answer was stopped before the end.</p>
         ) : null}
         {failure ? <Alert variant="error">{FAILURES[failure]}</Alert> : null}
+        {text && !streaming ? (
+          <div className="-ml-2">
+            <CopyButton subject="answer" getText={() => text} />
+          </div>
+        ) : null}
         {onRetry && (failure || status === "interrupted") ? (
           <Button variant="outline" size="sm" pending={retrying} onClick={onRetry}>
             Try again
@@ -72,7 +78,7 @@ function Progress({
   if (started && !pendingMedia) return null;
 
   return (
-    <p className="flex items-center gap-2.5 text-muted-foreground">
+    <p className="flex items-center gap-3 text-muted-foreground">
       <Spinner />
       {pendingMedia
         ? `Creating the ${pendingMedia}. This can take a few minutes…`
@@ -128,7 +134,7 @@ function locationOf({ page, startSeconds }: Citation): string {
 
 function Citations({ citations }: { citations: Citation[] }) {
   return (
-    <section aria-label="Sources of this answer" className="rounded-lg bg-muted px-4 py-3">
+    <section aria-label="Sources of this answer" className="border-l-2 border-input pl-4">
       <p className="text-[0.9375rem] font-semibold">Sources</p>
       <ul className="mt-1 space-y-1 text-[0.9375rem]">
         {citations.map((citation) => (

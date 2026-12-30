@@ -35,6 +35,16 @@ describe("Conversation page", () => {
     vi.restoreAllMocks();
   });
 
+  it("offers to copy an answer only after it ends", async () => {
+    open(conversation(streaming));
+    await screen.findByText("Reading your question…");
+    send("delta", { text: "About nine" });
+    expect(screen.queryByRole("button", { name: "Copy answer" })).not.toBeInTheDocument();
+
+    send("done", { answer: answer() });
+    expect(await screen.findByRole("button", { name: "Copy answer" })).toBeInTheDocument();
+  });
+
   it("shows the answer while it is written and announces only its start and end", async () => {
     open(conversation(streaming));
 

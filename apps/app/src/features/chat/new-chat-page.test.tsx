@@ -24,6 +24,18 @@ describe("New chat page", () => {
     vi.restoreAllMocks();
   });
 
+  it("lets the person choose the expert by the chair, in step with the bar", async () => {
+    mockChatApi();
+    renderRoute("/app");
+    fireEvent.click(await screen.findByRole("radio", { name: "CFO" }));
+
+    expect(await screen.findByText("Looks after cash and margins.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Expert")).toHaveValue("cfo");
+
+    fireEvent.change(screen.getByLabelText("Expert"), { target: { value: "ceo" } });
+    expect(await screen.findByRole("radio", { name: "CEO" })).toBeChecked();
+  });
+
   it("introduces the chosen expert and changes the suggestions with it", async () => {
     mockChatApi();
     renderRoute("/app");
