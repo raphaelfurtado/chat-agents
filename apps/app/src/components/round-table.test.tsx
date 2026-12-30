@@ -17,6 +17,23 @@ describe("RoundTable", () => {
     expect(seatLabels("Maximiliano-Alexander").at(-1)).toBe("Maximili…");
   });
 
+  it("seats the given experts and highlights the one in the conversation", () => {
+    const { container } = render(
+      <RoundTable
+        scene="seated"
+        name="Maximiliano"
+        experts={[
+          { label: "CEO", color: "expert-ceo", active: false },
+          { label: "Sales", color: "expert-sales-director", active: true },
+        ]}
+      />,
+    );
+    const seats = [...container.querySelectorAll("[data-seat]")].map((seat) => seat.textContent);
+
+    expect(seats).toEqual(["CEO", "Sales", "Maximi…"]);
+    expect(container.querySelector("[data-active]")).toHaveTextContent("Sales");
+  });
+
   it("is hidden from assistive technology", () => {
     const { container } = render(<RoundTable scene="empty" />);
     expect(container.querySelector("svg")).toHaveAttribute("aria-hidden", "true");

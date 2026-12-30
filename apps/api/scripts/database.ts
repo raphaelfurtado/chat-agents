@@ -21,11 +21,15 @@ export function migrateDatabase(url: URL, folder: string): Promise<string[]> {
   });
 }
 
-/** Tokens and sessions go with the users (`on delete cascade`). Returns how many were deleted. */
-export function deleteAccountsByEmailDomain(url: URL, domain: string): Promise<number> {
+/**
+ * Everything of the users goes with them (`on delete cascade`), except what is outside the
+ * database: files and vectors. Returns the ids of the deleted users, to delete the rest.
+ */
+export function deleteAccountsByEmailDomain(url: URL, domain: string): Promise<string[]> {
   return withClient(url, async (client) => {
-    const result = await client`delete from public.users where email like ${`%@${domain}`}`;
-    return result.count;
+    const users = await client<{ id: string }[]>`
+      delete from public.users where email like ${`%@${domain}`} returning id`;
+    return users.map(({ id }) => id);
   });
 }
 

@@ -37,7 +37,8 @@ describe("Confirm account page", () => {
     ).toBeInTheDocument();
     expect(router.state.location.pathname).toBe("/app");
     // The session returned by the confirmation is reused; it is not fetched again.
-    expect(fetchMock).toHaveBeenCalledOnce();
+    const authCalls = fetchMock.mock.calls.filter(([url]) => String(url).includes("/auth/"));
+    expect(authCalls).toHaveLength(1);
   });
 
   it("explains that an invalid or expired link cannot be used and links to sign up", async () => {

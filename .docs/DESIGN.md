@@ -4,13 +4,13 @@
 
 **Conceito: a mesa.** O produto reúne especialistas em torno de uma decisão, com os documentos da empresa na mesa. A mesa redonda vista de cima (`RoundTable`) é o elemento marcante, e o lugar da pessoa conta onde ela está no fluxo:
 
-| Cena      | Quando usar                                     | Mesa                                        |
-| --------- | ----------------------------------------------- | ------------------------------------------- |
-| `open`    | Sign in, sign up, recuperação de senha          | Documentos na mesa; lugar "You" só contorno |
-| `mail`    | "Check your email"                              | Uma carta no lugar dos documentos           |
-| `joining` | Confirmando a conta                             | Lugar preenchido em `powder-blue`           |
-| `empty`   | Link inválido, falha ao verificar a sessão, 404 | Mesa sem documentos; lugar vazio            |
-| `seated`  | Home                                            | Lugar ocupado, com o nome da pessoa         |
+| Cena      | Quando usar                                     | Mesa                                                                            |
+| --------- | ----------------------------------------------- | ------------------------------------------------------------------------------- |
+| `open`    | Sign in, sign up, recuperação de senha          | Documentos na mesa; lugar "You" só contorno                                     |
+| `mail`    | "Check your email"                              | Uma carta no lugar dos documentos                                               |
+| `joining` | Confirmando a conta                             | Lugar preenchido em `powder-blue`                                               |
+| `empty`   | Link inválido, falha ao verificar a sessão, 404 | Mesa sem documentos; lugar vazio                                                |
+| `seated`  | Home                                            | Lugar ocupado, com o nome da pessoa e os nove experts; o escolhido tem contorno |
 
 Princípios:
 
@@ -68,7 +68,18 @@ Tons frios, mais escuros, da família de `alice-blue` e `powder-blue`:
 | `harbor`      | `#24577a` | Ação principal, links e anel de foco |
 | `harbor-deep` | `#1b4562` | Hover da ação e dos links            |
 
-Cada especialista tem uma cor fixa: CEO `pale-sky`, CMO `petal-frost`, CTO `light-cyan` (`bg-expert-ceo`, `bg-expert-cmo`, `bg-expert-cto`). Erro usa `#9b3237` sobre `soft-blush`; sucesso, `ink` sobre `mint-cream`.
+Cada especialista tem uma cor fixa, no token `--expert-<id>`: CEO `pale-sky`, CMO `petal-frost`, CTO `light-cyan` e as seis abaixo, criadas só para isso. A cor nunca aparece sozinha: o nome do expert está sempre dentro dela.
+
+| Token       | HEX       | Expert                    |
+| ----------- | --------- | ------------------------- |
+| `butter`    | `#f6e3a1` | CFO                       |
+| `pistachio` | `#d3e4b4` | COO                       |
+| `lilac`     | `#d9cdf0` | CPO                       |
+| `apricot`   | `#fbcfa8` | Sales Director            |
+| `seafoam`   | `#a3dfc0` | Customer Success Director |
+| `coral`     | `#f5b5ae` | Customer Hero Director    |
+
+Erro usa `#9b3237` sobre `soft-blush`; sucesso, `ink` sobre `mint-cream`.
 
 Em `apps/app/src/index.css`, esses valores alimentam os tokens semânticos do shadcn/ui (`--background`, `--foreground`, `--primary`, `--muted`, `--border`, `--ring` etc.), expostos ao Tailwind via `@theme inline`. Nos componentes, use sempre os tokens semânticos.
 
@@ -82,6 +93,12 @@ Em `apps/app/src/index.css`, esses valores alimentam os tokens semânticos do sh
 | Texto `ink` sobre `pale-sky`                | 8,61      | 4,5    |
 | Texto `ink` sobre `petal-frost`             | 9,66      | 4,5    |
 | Texto `ink` sobre `light-cyan`              | 9,34      | 4,5    |
+| Texto `ink` sobre `butter`                  | 10,32     | 4,5    |
+| Texto `ink` sobre `pistachio`               | 9,76      | 4,5    |
+| Texto `ink` sobre `lilac`                   | 8,76      | 4,5    |
+| Texto `ink` sobre `apricot`                 | 9,17      | 4,5    |
+| Texto `ink` sobre `seafoam`                 | 8,72      | 4,5    |
+| Texto `ink` sobre `coral`                   | 7,60      | 4,5    |
 | Texto `ink` sobre `powder-blue`             | 6,93      | 4,5    |
 | Texto `ink` sobre `mint-cream` (sucesso)    | 10,41     | 4,5    |
 | Texto `slate` sobre `paper`                 | 5,64      | 4,5    |
@@ -118,6 +135,16 @@ Em `apps/app/src/index.css`, esses valores alimentam os tokens semânticos do sh
 | `text-base`     | 1rem     | 400  | Texto e campos        |
 
 Esses utilitários não devem passar pelo `cn` junto com `text-<cor>`: o `tailwind-merge` não os reconhece como tamanho e pode descartar um dos dois.
+
+## Chat
+
+- **Coluna única.** A pergunta da pessoa fica à direita, em `secondary`; a resposta não tem balão e começa pelo nome do expert, na cor dele.
+- **Barra inferior** (`Composer`): seletor de expert, escopo da busca, fontes anexadas, texto e envio. Durante a resposta, o botão de envio vira o de interromper.
+- **Botão flutuante:** abre o painel de fontes. Fica acima da barra, e a conversa termina com espaço para ele não cobrir a última mensagem.
+- **Estados:** toda resposta que não terminou bem diz o que houve e oferece "Try again".
+- **Leitores de tela:** um aviso no início e outro no fim da resposta, nunca a cada trecho.
+
+As capturas estão em `.screenshots/chat-*`.
 
 ## Marca
 

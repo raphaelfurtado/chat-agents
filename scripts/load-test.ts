@@ -1,9 +1,12 @@
 import { type ChildProcess, spawn } from "node:child_process";
-import { closeSync, mkdirSync, openSync } from "node:fs";
+import { closeSync, mkdirSync, mkdtempSync, openSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
+import { type AiSink, startAiSink } from "../apps/api/scripts/ai-sink";
 import { databaseUrlFrom, loadApiEnv } from "../apps/api/scripts/api-env";
 import { deleteAccountsByEmailDomain, describeDatabaseError } from "../apps/api/scripts/database";
+import { deleteVectorsOf } from "../apps/api/scripts/vectors";
 import { ensureDocker, fail, rootDir, run } from "./lib/infra";
 import { type MailSink, startMailSink } from "./lib/mail-sink";
 
@@ -11,11 +14,15 @@ const K6_IMAGE = "grafana/k6:2.4.0";
 const PROFILES = ["smoke", "load", "stress", "soak"];
 const API_PORT = 3010;
 const MAIL_SINK_PORT = 3011;
+const DEFAULT_WEAVIATE_URL = "http://127.0.0.1:8080";
 /** Reserved domain (RFC 2606): no real account can have it, so the cleanup is safe. */
 const EMAIL_DOMAIN = "k6.chat-agents.test";
 const API_START_TIMEOUT_MILLIS = 30_000;
 /** The API exports metrics every 15 s; stopping it earlier would lose the end of the test. */
 const LAST_EXPORT_WAIT_MILLIS = 17_000;
+
+/** Whatever the .env has, the fake providers know how to ask for media only as Claude. */
+const FAKE_MODELS = { CHAT_MODEL: "claude-haiku-5-5", VISION_MODEL: "claude-haiku-5-5" };
 
 const USAGE = `Uso: bun run load:test [${PROFILES.join(" | ")}] [--email-failure-rate 0.02] [--keep-data]`;
 
@@ -146,13 +153,22 @@ function runK6(): Promise<number> {
 }
 
 async function deleteTestAccounts(): Promise<void> {
+  let userIds: string[];
   try {
-    const count = await deleteAccountsByEmailDomain(databaseUrlFrom(env), EMAIL_DOMAIN);
-    console.log(`→ Contas do teste apagadas do banco local: ${count}.`);
+    userIds = await deleteAccountsByEmailDomain(databaseUrlFrom(env), EMAIL_DOMAIN);
+    console.log(`→ Contas do teste apagadas do banco local: ${userIds.length}.`);
   } catch (error) {
     console.error(
       `[aviso] Contas @${EMAIL_DOMAIN} não foram apagadas: ${describeDatabaseError(error)}`,
     );
+    return;
+  }
+
+  try {
+    const count = await deleteVectorsOf(weaviateUrl, userIds);
+    console.log(`→ Contas do teste com vetores apagados do Weaviate: ${count}.`);
+  } catch (error) {
+    console.error(`[aviso] Os vetores do teste não foram apagados: ${error}`);
   }
 }
 
@@ -163,6 +179,10 @@ process.on("SIGINT", () => {
 
 ensureDocker();
 const env = apiEnv();
+const weaviateUrl = env.WEAVIATE_URL || DEFAULT_WEAVIATE_URL;
+if (!["127.0.0.1", "localhost"].includes(URL.parse(weaviateUrl)?.hostname ?? "")) {
+  fail("WEAVIATE_URL deve apontar para um Weaviate local: o teste cria e apaga vetores.");
+}
 const resultsDir = join(rootDir, "load", "results");
 const logFile = join(resultsDir, "api.log");
 mkdirSync(resultsDir, { recursive: true });
@@ -173,12 +193,16 @@ if (run(process.execPath, ["run", "--cwd", "apps/api", "build"]).status !== 0) {
 }
 
 let sink: MailSink | undefined;
+let aiSink: AiSink | undefined;
+const storageDir = mkdtempSync(join(tmpdir(), "chat-agents-load-"));
 let exitCode = 1;
 
 try {
   sink = await startMailSink(MAIL_SINK_PORT, options.emailFailureRate);
   console.log(`→ Subindo a API do teste em http://localhost:${API_PORT} (log em ${logFile})...`);
-  await startApi(env, logFile);
+  // The answers arrive in parts, as from a real provider, but no provider is ever called.
+  aiSink = await startAiSink({ delayMillis: 50 });
+  await startApi({ ...env, ...aiSink.env, ...FAKE_MODELS, STORAGE_DIR: storageDir }, logFile);
 
   console.log(`→ Rodando o k6 com o perfil "${options.profile}". Acompanhe em:`);
   console.log("  http://localhost:3002/d/chat-agents-api?from=now-15m&to=now&refresh=10s");
@@ -196,9 +220,15 @@ try {
     child.kill();
   }
   await sink?.close();
+  await aiSink?.close();
 
   if (!options.keepData) {
     await deleteTestAccounts();
+    try {
+      rmSync(storageDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    } catch (error) {
+      console.error(`[aviso] A pasta ${storageDir} não foi apagada: ${error}`);
+    }
   }
 }
 

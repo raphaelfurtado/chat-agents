@@ -65,7 +65,7 @@ export function AppLayout() {
 /** While the session loads, the same shell renders without the account, so nothing jumps. */
 function Shell({ account, children }: { account?: ReactNode; children: ReactNode }) {
   return (
-    <div className="min-h-dvh">
+    <div className="flex min-h-dvh flex-col">
       <SkipLink />
       <header className="border-b border-border bg-card">
         <div className="mx-auto flex min-h-16 max-w-6xl items-center gap-4 px-5 py-2.5 sm:px-10">
@@ -77,7 +77,7 @@ function Shell({ account, children }: { account?: ReactNode; children: ReactNode
       <main
         id="main"
         tabIndex={-1}
-        className="mx-auto max-w-6xl px-5 py-9 focus:outline-none sm:px-10 sm:py-14"
+        className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-5 py-9 focus:outline-none sm:px-10 sm:py-14"
       >
         {children}
       </main>

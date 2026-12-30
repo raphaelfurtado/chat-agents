@@ -17,6 +17,12 @@ test-results
 blob-report
 load/results/
 
+# Arquivos das fontes e mídias geradas (STORAGE_DIR)
+apps/api/storage/
+
+# LangGraph CLI
+.langgraph_api/
+
 # Turbo
 .turbo
 

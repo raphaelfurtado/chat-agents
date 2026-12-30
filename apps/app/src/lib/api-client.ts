@@ -55,3 +55,46 @@ export async function getJson<TResponse>(path: string): Promise<TResponse> {
 
   return data as TResponse;
 }
+
+/** Deletes a resource; the API answers without a body. */
+export async function deleteResource(path: string): Promise<void> {
+  const response = await fetch(path, {
+    method: "DELETE",
+    headers: { Accept: "application/json" },
+  });
+
+  if (!response.ok) {
+    throw new ApiError(response.status, await response.json().catch(() => null));
+  }
+}
+
+/** Sends one file as multipart; the browser sets the content type with its boundary. */
+export async function postFile<TResponse>(path: string, file: File): Promise<TResponse> {
+  const body = new FormData();
+  body.append("file", file);
+  const response = await fetch(path, {
+    method: "POST",
+    headers: { Accept: "application/json" },
+    body,
+  });
+  const data: unknown = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    throw new ApiError(response.status, data);
+  }
+
+  return data as TResponse;
+}
+
+/** The API explains the refusals a person can act on (409 and 422); the rest gets the fallback. */
+export function explainError(error: unknown, fallback: string): string {
+  if (!(error instanceof ApiError)) {
+    return fallback;
+  }
+  if (error.status === 401) {
+    return "Your session ended. Reload the page to sign in again.";
+  }
+
+  const message = (error.body as { message?: unknown } | null)?.message;
+  return [409, 422].includes(error.status) && typeof message === "string" ? message : fallback;
+}

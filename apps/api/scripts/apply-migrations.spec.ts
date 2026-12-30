@@ -59,8 +59,13 @@ describe("applyMigrations", () => {
     expect(applied).toContain("20261218152827_create_auth_users");
     expect(await tables()).toEqual([
       "account_confirmation_tokens",
+      "conversation_sources",
+      "conversations",
+      "media",
+      "messages",
       "password_reset_tokens",
       "sessions",
+      "sources",
       "users",
     ]);
     expect(await apply()).toEqual([]);

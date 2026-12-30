@@ -5,7 +5,8 @@ import { ForgotPasswordPage } from "@/features/auth/forgot-password/forgot-passw
 import { ResetPasswordPage } from "@/features/auth/reset-password/reset-password-page";
 import { SignInPage } from "@/features/auth/sign-in/sign-in-page";
 import { SignUpPage } from "@/features/auth/sign-up/sign-up-page";
-import { HomePage } from "@/features/home/home-page";
+import { ConversationPage } from "@/features/chat/conversation-page";
+import { NewChatPage } from "@/features/chat/new-chat-page";
 import { AppLayout } from "./app-layout";
 import { NotFoundPage, PrivateNotFoundPage } from "./not-found-page";
 
@@ -32,7 +33,8 @@ export const routes: RouteObject[] = [
     path: "/app",
     element: <AppLayout />,
     children: [
-      { index: true, element: <HomePage /> },
+      { index: true, element: <NewChatPage /> },
+      { path: "chats/:conversationId", element: <ConversationPage /> },
       { path: "*", element: <PrivateNotFoundPage /> },
     ],
   },

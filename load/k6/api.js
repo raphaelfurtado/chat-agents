@@ -21,6 +21,20 @@ export const ENDPOINTS = {
   "POST /auth/sign-out": 500,
   "POST /auth/forgot-password": 500,
   "POST /auth/reset-password": 2500,
+  "GET /experts": 300,
+  "GET /sources": 300,
+  "POST /sources/files": 1000,
+  "POST /sources/urls": 500,
+  "POST /sources/:id/retry": 500,
+  "DELETE /sources/:id": 1000,
+  "POST /chats": 500,
+  "GET /chats/:id": 500,
+  "POST /chats/:id/messages": 500,
+  // Stays open until the answer ends; the fake provider takes about 200 ms.
+  "GET /chats/:id/stream": 2500,
+  "POST /chats/:id/stop": 500,
+  "POST /chats/:id/retry": 500,
+  "GET /media/:id": 500,
 };
 
 /**
@@ -29,10 +43,13 @@ export const ENDPOINTS = {
  *
  * @param endpoint A key of `ENDPOINTS`.
  * @param options.session Session token to send; `null` (default) sends no cookie.
+ * @param options.id Takes the place of `:id` in the path.
+ * @param options.file File sent as multipart, instead of `body`.
  */
-export function call(endpoint, expectedStatus, { body, session = null } = {}) {
+export function call(endpoint, expectedStatus, { body, file, id, session = null } = {}) {
   const [method, path] = endpoint.split(" ");
-  const response = http.request(method, API_URL + path, body ? JSON.stringify(body) : null, {
+  const payload = file ? { file } : body ? JSON.stringify(body) : null;
+  const response = http.request(method, API_URL + path.replace(":id", id), payload, {
     headers: {
       ...(body ? { "Content-Type": "application/json" } : {}),
       ...(session ? { Cookie: `session=${session}` } : {}),

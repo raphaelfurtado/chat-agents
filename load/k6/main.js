@@ -1,4 +1,5 @@
-import { sleep } from "k6";
+import { check, fail, sleep } from "k6";
+import http from "k6/http";
 import {
   call,
   createAccount,
@@ -58,6 +59,7 @@ export const options = {
     journey: scenario("journey", profile.journey),
     browse: scenario("browse", profile.browse),
     rejected: scenario("rejected", profile.rejected),
+    chat: scenario("chat", profile.chat),
   },
   thresholds: thresholds(),
   setupTimeout: "3m",
@@ -106,6 +108,57 @@ export function journey() {
   call("POST /auth/sign-out", 204, { session: lastSession });
 }
 
+/** Waits for the answer in progress and returns the conversation with it. */
+function waitForAnswer(id, session) {
+  call("GET /chats/:id/stream", 200, { id, session });
+  return call("GET /chats/:id", 200, { id, session }).json();
+}
+
+/** A source, questions about it, an image, and everything a person can do with an answer. */
+export function chat({ sessions }) {
+  const session = sessions[Math.floor(Math.random() * sessions.length)];
+  const code = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+  const experts = call("GET /experts", 200, { session }).json();
+  const expertId = experts[Math.floor(Math.random() * experts.length)].id;
+
+  const file = http.file(`The launch code of the project is ${code}.`, "launch.txt", "text/plain");
+  const { id: sourceId } = call("POST /sources/files", 200, { file, session }).json("source");
+  const isReady = () =>
+    call("GET /sources", 200, { session })
+      .json()
+      .some((source) => source.id === sourceId && source.status === "ready");
+  for (let attempts = 1; !isReady(); attempts += 1) {
+    if (attempts === 40) fail("The source did not become ready");
+    sleep(0.25);
+  }
+  call("POST /sources/:id/retry", 200, { id: sourceId, session });
+
+  // Never a public address, so the test does not reach any site.
+  call("POST /sources/urls", 422, { body: { url: "http://127.0.0.1/private" }, session });
+
+  const question = { expertId, text: "What is the launch code?", sourceIds: [sourceId] };
+  const { id } = call("POST /chats", 201, { body: question, session }).json();
+  const first = waitForAnswer(id, session).messages.at(-1);
+  check(first, {
+    "the answer uses and cites the source": ({ text, citations }) =>
+      text.includes(code) && citations.length === 1,
+  });
+
+  const image = { expertId, text: "Create an image of a round table", sourceIds: [] };
+  call("POST /chats/:id/messages", 201, { id, body: image, session });
+  const second = waitForAnswer(id, session).messages.at(-1);
+  if (check(second, { "the answer has the image": ({ media }) => media.length === 1 })) {
+    call("GET /media/:id", 200, { id: second.media[0].id, session });
+  }
+
+  call("POST /chats/:id/messages", 201, { id, body: question, session });
+  const stopped = call("POST /chats/:id/stop", 200, { id, session }).json("messages").at(-1);
+  // The answer can finish just before the request to stop it.
+  call("POST /chats/:id/retry", stopped.status === "interrupted" ? 200 : 409, { id, session });
+  waitForAnswer(id, session);
+  call("DELETE /sources/:id", 204, { id: sourceId, session });
+}
+
 /** Cheap reads, at a high rate. */
 export function browse({ sessions }) {
   if (Math.random() < 0.3) {
@@ -136,6 +189,8 @@ const REJECTED_REQUESTS = [
     call("POST /auth/reset-password", 400, {
       body: { token: "invalid-token", password: PASSWORD, passwordConfirmation: PASSWORD },
     }),
+  ({ sessions }) => call("GET /chats/:id", 404, { id: "unknown", session: sessions[0] }),
+  () => call("GET /experts", 401),
   () => call("GET /auth/session", 401),
   () => call("POST /auth/sign-out", 401),
 ];

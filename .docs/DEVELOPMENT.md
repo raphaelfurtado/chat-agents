@@ -45,6 +45,9 @@ Regras para módulos da API:
 - Acesso a dados só pelo Drizzle (`DatabaseService`), com o schema em `modules/<domínio>/infrastructure/*.schema.ts` e migrações geradas por `bun run db:generate`.
 - **Migrações em branches paralelas:** o Drizzle só aplica migrações mais novas que a última aplicada. Se a `main` ganhou uma migração depois da sua, atualize a branch, apague a sua (o SQL, o snapshot e a entrada em `meta/_journal.json`) e rode `bun run db:generate` de novo. O `db:migrate` falha e cita o arquivo quando uma migração fica de fora. Nunca edite uma migração que já está na `main`.
 - Validação de entrada com `zod` e `ZodValidationPipe` (`400` com `{ statusCode, message: "Validation failed", errors: { campo: [mensagem] } }`).
+- Provedores de IA só pelas portas dos módulos e por `shared/ai`: nenhum use case importa LangChain nem SDK de provedor. Sem chave, lance `ProviderNotConfiguredError`; recusa do provedor vira `ProviderRefusalError`.
+- Texto de fontes é dado de terceiros: entra no prompt só pelo `expert-prompt.ts`, que o delimita e escapa.
+- URLs informadas por pessoas só são baixadas pelo `PageDownloader`, que recusa endereços internos inclusive após redirecionar.
 - E-mails só pelo `EmailService`; casos de uso não conhecem o provedor (Mailtrap fora de produção, Resend em produção).
 
 ## Idioma do código e do produto
@@ -62,6 +65,9 @@ Regras para módulos da API:
 - Estado atual: runners configurados e executáveis.
   - `bun run test` — Vitest em `apps/api` (`src/**/*.spec.ts`) e `apps/app` (`src/**/*.{test,spec}.{ts,tsx}` com Testing Library/jsdom).
   - Testes da API que usam banco rodam num Postgres em memória (**PGlite**, `test/support/test-database.ts`), migrado pelo mesmo código do `bun run db:migrate`, sem precisar de Docker; o `DatabaseService` é trocado com `overrideProvider(DatabaseService).useValue({ db })`. Testes nunca chamam provedores de e-mail reais: use um `EmailService` falso com o mesmo contrato (`send(message): Promise<void>`).
+  - Testes nunca chamam provedores de IA nem o LangSmith: use o `FakeChatModel` e o `expert-app.ts` de `test/support/`, ou o servidor falso `scripts/ai-sink.ts` para os adapters.
+  - `bun run test:weaviate` — isolamento e busca no Weaviate real (precisa do `infra:up`). Fica fora do `bun run test`, que não usa Docker.
+  - `bun run evals` — qualidade das respostas com os modelos reais (ver [QA.md](./QA.md#avaliações-dos-experts)). Mudou as instruções de um expert ou o prompt? Rode-o e ajuste os casos em `apps/api/evals/cases.ts`.
   - `bun run test:e2e` — Supertest em `apps/api` (`test/**/*.e2e-spec.ts`) e Playwright em `apps/app` (`e2e/`). Instale o Chromium com `bunx playwright install chromium`.
   - O E2E do app sobe o Vite automaticamente via `webServer` do Playwright.
 - Ao adicionar novos scripts ou runners, registre no `package.json`, no `turbo.json` e atualize [QA.md](./QA.md).
@@ -88,8 +94,9 @@ Regras para módulos da API:
   - No Mimir, um contador `x.y` vira `x_y_total`, e um histograma em segundos vira `x_y_seconds_*`.
 - **Atributos permitidos:**
   - labels de métrica só com valores de cardinalidade baixa e fixa (nunca ids, e-mail, token ou URL com parâmetros);
-  - logs podem ter ids internos (`userId`, `sessionId`), nunca senha, hash, tokens, cookies, corpo de requisição ou e-mail;
+  - logs podem ter ids internos (`userId`, `sessionId`, `conversationId`, `sourceId`), nunca pergunta, resposta, conteúdo ou nome de arquivo, URL informada, senha, hash, tokens, cookies, corpo de requisição ou e-mail;
   - o `AppLogger` descarta chaves como `password`, `token`, `secret`, `cookie`, `authorization` e `email` e mascara e-mails, mas não conte com isso.
+- **Chat e fontes:** métricas `chat.*` (`ChatMetrics`) e `sources.*` (`SourceMetrics`). O conteúdo das execuções só existe no LangSmith, quando ligado; o tracer é passado ao grafo por `createTracer`, que desliga o tracing implícito das bibliotecas LangChain.
 - **Spans HTTP:** já são automáticos (instrumentações HTTP e Express, com `http.route`).
 - **Banco e runtime:** também automáticos (`database-telemetry.ts` e `runtime-metrics.ts`, ADR 0010). Toda query feita pelo `DatabaseService` gera span e métrica, por operação e tabela, sem os valores.
 - **Carga:** todo endpoint novo entra em `ENDPOINTS` (`load/k6/api.js`) e em um cenário de `load/k6/main.js`.

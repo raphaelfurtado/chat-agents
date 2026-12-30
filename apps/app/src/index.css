@@ -44,6 +44,12 @@
   --alice-blue: #d6e2e9;
   --pale-sky: #bcd4e6;
   --powder-blue: #99c1de;
+  --butter: #f6e3a1;
+  --pistachio: #d3e4b4;
+  --lilac: #d9cdf0;
+  --apricot: #fbcfa8;
+  --seafoam: #a3dfc0;
+  --coral: #f5b5ae;
 
   /* Neutrals and actions: cool, darker relatives of alice-blue and powder-blue. */
   --paper: #f6f9fb;
@@ -80,6 +86,12 @@
   --expert-ceo: var(--pale-sky);
   --expert-cmo: var(--petal-frost);
   --expert-cto: var(--light-cyan);
+  --expert-cfo: var(--butter);
+  --expert-coo: var(--pistachio);
+  --expert-cpo: var(--lilac);
+  --expert-sales-director: var(--apricot);
+  --expert-customer-success-director: var(--seafoam);
+  --expert-customer-hero-director: var(--coral);
   --chart-1: var(--powder-blue);
   --chart-2: var(--petal-frost);
   --chart-3: var(--light-cyan);
@@ -206,5 +218,68 @@
   /* PasswordField has its own show/hide control. */
   input::-ms-reveal {
     display: none;
+  }
+}
+
+/* The bar of the chat stays over the page: what gets focus must scroll clear of it. */
+html:has([data-composer]) {
+  scroll-padding-bottom: 15rem;
+}
+
+/* Markdown written by the experts: tags without classes, so they are styled from here. */
+@layer components {
+  .answer-text {
+    @apply break-words;
+
+    > * + * {
+      @apply mt-3.5;
+    }
+    h3,
+    h4,
+    h5 {
+      @apply mt-6 font-bold text-balance;
+    }
+    h3 {
+      @apply text-section;
+    }
+    ul,
+    ol {
+      @apply space-y-1.5 pl-6;
+    }
+    li::marker {
+      font-variant-numeric: normal;
+    }
+    ul {
+      @apply list-disc;
+    }
+    ol {
+      @apply list-decimal;
+    }
+    li > ul,
+    li > ol {
+      @apply mt-1.5;
+    }
+    a {
+      @apply rounded-sm font-semibold text-primary underline underline-offset-4 hover:text-primary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none;
+    }
+    blockquote {
+      @apply rounded-lg bg-muted px-4 py-3;
+    }
+    code {
+      @apply rounded-sm bg-muted px-1 py-0.5 font-mono text-[0.9em];
+    }
+    pre {
+      @apply overflow-x-auto rounded-lg bg-muted p-4;
+    }
+    pre code {
+      @apply bg-transparent p-0;
+    }
+    th,
+    td {
+      @apply border-b border-border px-3 py-2 text-left align-top;
+    }
+    hr {
+      @apply border-border;
+    }
   }
 }

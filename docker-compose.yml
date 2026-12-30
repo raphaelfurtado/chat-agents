@@ -20,6 +20,126 @@ services:
       retries: 30
     restart: unless-stopped
 
+  weaviate:
+    image: semitechnologies/weaviate:1.38.0
+    command: ["--host", "0.0.0.0", "--port", "8080", "--scheme", "http"]
+    # No authentication: reachable just from this machine and from the other containers.
+    ports:
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:50051:50051"
+    environment:
+      AUTHENTICATION_ANONYMOUS_ACCESS_ENABLED: "true"
+      PERSISTENCE_DATA_PATH: /var/lib/weaviate
+      DEFAULT_VECTORIZER_MODULE: none
+      CLUSTER_HOSTNAME: node1
+      DISABLE_TELEMETRY: "true"
+    volumes:
+      - weaviate-data:/var/lib/weaviate
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/v1/.well-known/ready"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  # The services below only run with the `app` profile (`bun run stack:up`). In development, the
+  # API and the app run outside Docker with `bun run dev`.
+  api:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: runtime
+    image: chat-agents-api:local
+    ports:
+      - "127.0.0.1:${API_HOST_PORT:-3000}:3000"
+    env_file: .env
+    environment:
+      &api-environment # Keeps Mailtrap and a session cookie that works over http://localhost.
+      NODE_ENV: development
+      PORT: "3000"
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/chat_agents
+      WEAVIATE_URL: http://weaviate:8080
+      WEAVIATE_GRPC_URL: http://weaviate:50051
+      STORAGE_DIR: /data/storage
+      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://tempo:4318/v1/traces
+      OTEL_EXPORTER_OTLP_METRICS_ENDPOINT: http://mimir:9009/otlp/v1/metrics
+      OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: http://loki:3100/otlp/v1/logs
+    volumes:
+      - api-storage:/data/storage
+    depends_on: &api-dependencies
+      postgres:
+        condition: service_healthy
+      weaviate:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/v1/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  app:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: apps/app/Dockerfile
+    image: chat-agents-app:local
+    ports:
+      - "127.0.0.1:${APP_HOST_PORT:-5173}:5173"
+    environment:
+      API_URL: http://api:3000
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:5173').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  # LangGraph development server, only for the LangSmith Studio. The product runs the graph
+  # inside the API.
+  langgraph:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: studio
+    image: chat-agents-langgraph:local
+    ports:
+      - "127.0.0.1:${LANGGRAPH_HOST_PORT:-2024}:2024"
+    env_file: .env
+    environment:
+      <<: *api-environment
+      PORT: "2024"
+    depends_on: *api-dependencies
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:2024/ok').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
   grafana:
     image: grafana/grafana:13.3.3
     ports:
@@ -72,6 +192,8 @@ services:
 
 volumes:
   postgres-data:
+  weaviate-data:
+  api-storage:
   grafana-data:
   loki-data:
   tempo-data:

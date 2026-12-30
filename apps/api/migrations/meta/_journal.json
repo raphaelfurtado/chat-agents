@@ -29,6 +29,13 @@
       "when": 1798502779905,
       "tag": "20261229000619_disable_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798661302558,
+      "tag": "20261230200822_create_experts_chat",
+      "breakpoints": true
     }
   ]
 }

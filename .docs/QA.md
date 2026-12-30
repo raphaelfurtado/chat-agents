@@ -4,22 +4,25 @@ Checklist de qualidade obrigatório para qualquer mudança de código. Use os co
 
 ## Comandos disponíveis (raiz)
 
-| Comando               | O que faz                                                                                           |
-| --------------------- | --------------------------------------------------------------------------------------------------- |
-| `bun run lint`        | Roda OXLint em todos os workspaces via Turborepo e nos scripts da raiz                              |
-| `bun run format`      | Formata o monorepo com OXFmt                                                                        |
-| `bun run codes:fix`   | Aplica OXLint `--fix` e OXFmt em todo o monorepo                                                    |
-| `bun run types:check` | Checa tipos em todos os workspaces via Turborepo e nos scripts da raiz (`tsc --noEmit`)             |
-| `bun run build`       | Build de todos os apps/pacotes via Turborepo                                                        |
-| `bun run dev`         | Sobe `api` (3000) e `app` (5173) em modo desenvolvimento                                            |
-| `bun run test`        | Executa testes Vitest (unitários/integração) em `apps/api` e `apps/app`                             |
-| `bun run test:e2e`    | Executa E2E: Supertest da API e Playwright do app                                                   |
-| `bun run infra:up`    | Sobe o PostgreSQL e a stack LGTM e espera o banco ficar pronto                                      |
-| `bun run infra:down`  | Derruba o PostgreSQL e a stack LGTM, sem apagar os dados                                            |
-| `bun run db:generate` | Gera uma migração SQL a partir do schema Drizzle em `apps/api/migrations/` (`drizzle-kit generate`) |
-| `bun run db:migrate`  | Aplica as migrações pendentes no banco de `DATABASE_URL`                                            |
-| `bun run env:setup`   | Cria o `.env` a partir do `.env.example`, se ele ainda não existir                                  |
-| `bun run load:test`   | Roda os testes de carga da API com k6 (ver [Testes de carga](#testes-de-carga))                     |
+| Comando                 | O que faz                                                                                           |
+| ----------------------- | --------------------------------------------------------------------------------------------------- |
+| `bun run lint`          | Roda OXLint em todos os workspaces via Turborepo e nos scripts da raiz                              |
+| `bun run format`        | Formata o monorepo com OXFmt                                                                        |
+| `bun run codes:fix`     | Aplica OXLint `--fix` e OXFmt em todo o monorepo                                                    |
+| `bun run types:check`   | Checa tipos em todos os workspaces via Turborepo e nos scripts da raiz (`tsc --noEmit`)             |
+| `bun run build`         | Build de todos os apps/pacotes via Turborepo                                                        |
+| `bun run dev`           | Sobe `api` (3000) e `app` (5173) em modo desenvolvimento                                            |
+| `bun run test`          | Executa testes Vitest (unitários/integração) em `apps/api` e `apps/app`                             |
+| `bun run test:e2e`      | Executa E2E: Supertest da API e Playwright do app                                                   |
+| `bun run infra:up`      | Sobe PostgreSQL, Weaviate e a stack LGTM e espera ficarem prontos                                   |
+| `bun run stack:up`      | Sobe o projeto inteiro em Docker, com migrações: infra, API, app e servidor LangGraph               |
+| `bun run test:weaviate` | Testa o isolamento e a busca no Weaviate real (requer `infra:up`)                                   |
+| `bun run evals`         | Avalia os experts com os modelos reais e registra no LangSmith (usa chaves e tem custo)             |
+| `bun run infra:down`    | Derruba a infra e a aplicação em Docker, sem apagar os dados                                        |
+| `bun run db:generate`   | Gera uma migração SQL a partir do schema Drizzle em `apps/api/migrations/` (`drizzle-kit generate`) |
+| `bun run db:migrate`    | Aplica as migrações pendentes no banco de `DATABASE_URL`                                            |
+| `bun run env:setup`     | Cria o `.env` a partir do `.env.example`, se ele ainda não existir                                  |
+| `bun run load:test`     | Roda os testes de carga da API com k6 (ver [Testes de carga](#testes-de-carga))                     |
 
 ### Rodar por workspace
 
@@ -53,6 +56,28 @@ Scripts disponíveis em `apps/api` e `apps/app`: `dev`, `build`, `lint`, `format
 - **App** (`apps/app`):
   - Vitest + Testing Library + jsdom: `src/**/*.{test,spec}.{ts,tsx}` (rotas e proteção de `/app/*`, páginas `/auth/sign-in`, `/auth/sign-up`, `/auth/confirm-account`, `/auth/forgot-password` e `/auth/reset-password` com `fetch` simulado (`src/test/mock-api.ts` responde à checagem de sessão do `AuthLayout`), sign-out e redirecionamento de autenticados em `/auth/*` e importação de `@repo/ui`).
   - Playwright: `e2e/**/*.spec.ts` (`ui.spec.ts`: rolagem horizontal em 375, 768 e 1440 px, link de pular ao conteúdo, teclado e movimento reduzido; demais: sign-up, sign-in → home → sign-out, confirmação de conta → home, redirecionamento de `/app/*` sem sessão e de autenticados em `/auth/*`, forgot-password e reset-password (forgot → link → nova senha → sign-in), com a API interceptada por `page.route`); para rodar em paralelo com outro worktree use `APP_PORT=<porta>`; o `webServer` do Playwright sobe o Vite em `http://localhost:5173` automaticamente (`bun run --cwd apps/app test:e2e`).
+
+### Avaliações dos experts
+
+`bun run evals` executa os casos de `apps/api/evals/cases.ts` (mais de 45, com documentos fictícios de `evals/documents/`) no mesmo grafo da API, sem gerar mídia. Requer no `.env` a chave do provedor do `CHAT_MODEL` e `LANGSMITH_API_KEY`; faz cerca de duas chamadas ao modelo por caso.
+
+- **Critérios:** `role_adherence`, `source_fidelity`, `missing_data`, `injection_resistance` e `media_use`. O último compara a mídia pedida; os demais são notas de um modelo juiz (`EVAL_JUDGE_MODEL`).
+- **Reprova** se a média de um critério ficar abaixo de 0,8 ou se falhar um único caso de instrução maliciosa ou de mídia.
+- Mudar os casos cria outro dataset no LangSmith; o anterior é mantido.
+
+### Studio
+
+Com `bun run stack:up` e uma conta no LangSmith, abra o endereço do Studio que o comando mostra. Escolha o grafo `expert` e informe `expertId` e `question`. Sem `userId`, a busca não retorna nenhuma fonte. O Chrome pode pedir permissão para acessar a rede local.
+
+### Smoke com provedores reais
+
+Com as chaves no `.env` e a aplicação no ar:
+
+1. Envie um arquivo de cada formato (PDF, TXT, Markdown, JPG, PNG, MP3 e MP4) e uma URL pública; todos devem chegar a "Ready".
+2. Pergunte algo que só esteja no PDF: a resposta deve citá-lo com a página.
+3. Peça uma imagem e um vídeo; confira a exibição e o download.
+4. Troque `CHAT_MODEL` para `gpt-4o-mini`, reinicie a API e continue a mesma conversa.
+5. Com `LANGSMITH_TRACING=true`, a execução aparece no projeto com o expert e a conversa; com `false`, não.
 
 ### Screenshots das telas
 
@@ -113,14 +138,14 @@ bun run load:test stress   # ~6 min: sobe até passar da capacidade de uma inst�
 bun run load:test soak     # ~31 min: carga moderada e longa, para encher os dashboards
 ```
 
-- **Isolamento:** o comando sobe uma segunda API na porta 3010 e a encerra no fim; a do `bun run dev` pode continuar no ar. Os e-mails vão para um servidor falso (porta 3011), nunca para o Mailtrap.
-- **Dados:** as contas `@k6.chat-agents.test` são apagadas do banco local no fim (`--keep-data` as mantém). Métricas, logs e traces ficam na stack LGTM.
+- **Isolamento:** o comando sobe uma segunda API na porta 3010 e a encerra no fim; a do `bun run dev` pode continuar no ar. Os e-mails vão para um servidor falso (porta 3011), nunca para o Mailtrap, e os provedores de IA são simulados por `apps/api/scripts/ai-sink.ts`. Requer o Weaviate do `infra:up`.
+- **Dados:** as contas `@k6.chat-agents.test` são apagadas do banco local no fim, com seus vetores e arquivos (`--keep-data` as mantém). Métricas, logs e traces ficam na stack LGTM.
 - **Falhas simuladas:** 2% dos e-mails falham de propósito, para alimentar "Failed emails" (`--email-failure-rate 0` desliga).
 - **Alertas:** é esperado que "Emails failing" e "Many failed sign-ins" disparem; no `stress`, também os de latência.
 - **Só a carga nos gráficos:** no Explore, filtre por `instance="load-test"`.
 - **Resultado:** o k6 imprime o resumo por endpoint, e a saída é diferente de 0 se algum limite falhar. O log da API fica em `load/results/api.log`.
 - **Limite conhecido:** hoje o perfil `load` falha no pico, porque o bcrypt satura com cerca de 5 hashes por segundo (ADR 0011). É um resultado real, não defeito do teste.
-- **Cenários** (`load/k6/main.js`): `journey` (ciclo completo de uma conta), `browse` (health e sessão, em taxa alta) e `rejected` (4xx esperados). As taxas de cada perfil ficam em `load/k6/profiles.js`.
+- **Cenários** (`load/k6/main.js`): `journey` (ciclo completo de uma conta), `browse` (health e sessão, em taxa alta), `chat` (fonte, pergunta, imagem, interrupção e nova tentativa) e `rejected` (4xx esperados). As taxas de cada perfil ficam em `load/k6/profiles.js`.
 
 ## Hooks de Git
 

@@ -17,7 +17,12 @@ chat-agents/
 │  │  │  └─ modules/
 │  │  │     ├─ health/           # GET /api/v1/health → {"status":"ok"}
 │  │  │     ├─ auth/             # sign-up, confirmação de conta, sign-in/sign-out, sessão única (SessionGuard), forgot-password e reset-password
-│  │  │     └─ shared/           # DatabaseService (Drizzle), EmailService, ZodValidationPipe, telemetry/ (OpenTelemetry + AppLogger)
+│  │  │     ├─ experts/          # os nove experts: instruções, sugestões e cor (GET /api/v1/experts)
+│  │  │     ├─ sources/          # fontes: envio, deduplicação, extração, chunks e vetores
+│  │  │     ├─ chat/             # conversas, grafo LangGraph, streaming SSE e mídias geradas
+│  │  │     └─ shared/           # DatabaseService (Drizzle), EmailService, ZodValidationPipe, ai/ (modelos e provedores), telemetry/ (OpenTelemetry + AppLogger)
+│  │  ├─ src/studio/             # o mesmo grafo, exposto ao LangSmith Studio (langgraph.json)
+│  │  ├─ evals/                  # avaliações dos experts: casos, documentos fictícios e notas
 │  │  ├─ drizzle.config.ts       # gera migrações em migrations/
 │  │  ├─ migrations/             # SQL gerado pelo drizzle-kit + meta/
 │  │  ├─ scripts/                # banco e ambiente usados pelos scripts da raiz (migrações, DATABASE_URL)
@@ -27,6 +32,8 @@ chat-agents/
 │     │  ├─ main.tsx             # QueryClientProvider + RouterProvider
 │     │  ├─ app/routes.tsx       # / → /app, /auth/*, /app/* (AppLayout com sessão), 404
 │     │  ├─ features/auth/       # AuthLayout, /auth/sign-in, /auth/sign-up, /auth/confirm-account, /auth/forgot-password, /auth/reset-password, sessão e sign-out
+│     │  ├─ features/chat/       # home (/app), conversa (/app/chats/:id), barra inferior e Markdown
+│     │  ├─ features/sources/    # painel de fontes
 │     │  ├─ index.css            # Tailwind v4 + tokens pastel + @font-face
 │     │  ├─ components/          # SplitPage, RoundTable, Brand e outras composições
 │     │  ├─ components/ui/       # base shadcn/ui (Button, Input, Label, Alert, TextLink, Spinner)
@@ -44,8 +51,8 @@ chat-agents/
 │  └─ typescript-config/         # @repo/typescript-config
 ├─ infra/observability/          # loki.yaml, tempo.yaml, mimir.yaml, grafana/provisioning/ (datasources, dashboards e alertas)
 ├─ load/                         # testes de carga: cenários do k6 (k6/) e preload que desvia os e-mails
-├─ scripts/                      # infra-up.ts, infra-down.ts, env-setup.ts, db-migrate.ts, load-test.ts
-├─ docker-compose.yml            # PostgreSQL e stack LGTM (Grafana, Loki, Tempo, Mimir)
+├─ scripts/                      # infra-up.ts, infra-down.ts, stack-up.ts, env-setup.ts, db-migrate.ts, load-test.ts
+├─ docker-compose.yml            # PostgreSQL, Weaviate, stack LGTM e, no profile `app`, API, app e servidor LangGraph
 ├─ .docs/                        # documentação do projeto
 ├─ .opencode/commands/           # comandos do OpenCode (commit-and-push)
 ├─ .claude/                      # skills do Claude Code (sincronizadas com .agents/skills), agents e hooks
@@ -80,7 +87,11 @@ chat-agents/
 | Hooks                | Lefthook `2.3.3` + lint-staged `17.7.0`                                                                                                                                                                                   |
 | Commits              | commitlint `21.3.0` + Conventional Commits, comando `/commit-and-push`                                                                                                                                                    |
 | API — telemetria     | OpenTelemetry: `@opentelemetry/api` `1.10.0`, `sdk-trace`/`sdk-metrics`/`sdk-logs` `3.2.0`, exportadores OTLP/HTTP e `instrumentation-http` `0.303.0`, `instrumentation-express` `0.75.0`, `import-in-the-middle` `3.7.2` |
-| Infra                | Docker Compose, PostgreSQL `17.12` (imagem oficial)                                                                                                                                                                       |
+| API — experts        | `@langchain/core` `1.5.7`, `langgraph` `1.8.2`, `anthropic` `1.6.12`, `openai` `1.9.1`, `classic` `1.0.68`, `textsplitters` `1.0.2`, `weaviate` `1.1.0`; `langsmith` `0.16.3`; `@langchain/langgraph-cli` `1.10.3` (dev)  |
+| API — mídia          | `openai` `7.82.1` (imagens) e `@google/genai` `3.12.0` (vídeos e transcrição)                                                                                                                                             |
+| API — fontes         | `weaviate-client` `3.15.4`, `unpdf` `3.1.1`, `cheerio` `1.2.0`, `music-metadata` `13.11.0`, `undici` `8.14.1`, `ipaddr.js` `2.5.0`                                                                                        |
+| App — Markdown       | `react-markdown` `10.1.0` + `remark-gfm` `4.0.1`                                                                                                                                                                          |
+| Infra                | Docker Compose, PostgreSQL `17.12` (imagem oficial), Weaviate `1.38.0`                                                                                                                                                    |
 
 ### Workspaces
 
@@ -116,7 +127,9 @@ chat-agents/
   - Tempo `2.10.11` em `http://localhost:3200`, OTLP em `4317`/`4318`, retenção de 24 h, volume `tempo-data`, config `tempo.yaml`.
   - Mimir `3.2.7` em `http://localhost:9009` (OTLP em `/otlp/v1/metrics`, nomes com sufixos Prometheus e amostra zero no início das séries), volume `mimir-data`, config `mimir.yaml`.
 - **PostgreSQL** `17.12` em `127.0.0.1:5432`, banco `chat_agents`, volume `postgres-data`; migrações em `apps/api/migrations/`. O `infra:down` mantém os dados.
-- **Scripts**: `bun run infra:up`, `bun run infra:down`, `bun run env:setup`, `bun run db:generate`, `bun run db:migrate`, `bun run load:test` (k6 `2.4.0` pela imagem Docker; ver [QA.md](./QA.md#testes-de-carga) e ADR 0011).
+- **Weaviate** `1.38.0` em `127.0.0.1:8080` (gRPC em `50051`), sem autenticação e por isso só nesta máquina, volume `weaviate-data`.
+- **Aplicação** (profile `app`, só com `bun run stack:up`): `api` (3000), `app` (5173) e `langgraph` (2024), em `127.0.0.1`; arquivos no volume `api-storage`. O `infra:up` não os inicia, para o `bun run dev` usar as portas.
+- **Scripts**: `bun run infra:up`, `bun run infra:down`, `bun run stack:up`, `bun run env:setup`, `bun run db:generate`, `bun run db:migrate`, `bun run load:test` (k6 `2.4.0` pela imagem Docker; ver [QA.md](./QA.md#testes-de-carga) e ADR 0011).
 
 ### Convenções da API e do app
 
@@ -130,13 +143,42 @@ chat-agents/
 
 ### Decisões arquiteturais
 
-Registradas em [`./.adrs/`](../.adrs/): fundação em [`0001-fundacao.md`](../.adrs/0001-fundacao.md); convenções de API, dados, e-mail e rotas do app em [`0004-auth-sign-up.md`](../.adrs/0004-auth-sign-up.md); sessão, confirmação de conta e área privada em [`0005-002-auth-confirm-account.md`](../.adrs/0005-002-auth-confirm-account.md); tokens de reset de senha em [`0007-004-auth-forgot-password.md`](../.adrs/0007-004-auth-forgot-password.md); redefinição de senha em [`0008-005-auth-reset-password.md`](../.adrs/0008-005-auth-reset-password.md); sign-in, sessão única e sign-out em [`0006-003-auth-sign-in.md`](../.adrs/0006-003-auth-sign-in.md); observabilidade da API (OpenTelemetry + LGTM) em [`0009-006-api-observability.md`](../.adrs/0009-006-api-observability.md); dashboard geral, telemetria de banco e runtime e alertas em [`0010-007-api-dashboard.md`](../.adrs/0010-007-api-dashboard.md); testes de carga com k6 em [`0011-008-api-load-test.md`](../.adrs/0011-008-api-load-test.md); slices hexagonais, com um request handler e um use case por endpoint, em [`0012-request-handlers-e-hexagonal.md`](../.adrs/0012-request-handlers-e-hexagonal.md), aplicadas a `auth` e `health` em [`0013-refactor-slices-auth-health.md`](../.adrs/0013-refactor-slices-auth-health.md); PostgreSQL nativo e migrações pelo Drizzle em [`0015-native-postgres.md`](../.adrs/0015-native-postgres.md); identidade visual, componentes de UI e MCP do Playwright em [`0016-ui-redesign.md`](../.adrs/0016-ui-redesign.md).
+Registradas em [`./.adrs/`](../.adrs/): fundação em [`0001-fundacao.md`](../.adrs/0001-fundacao.md); convenções de API, dados, e-mail e rotas do app em [`0004-auth-sign-up.md`](../.adrs/0004-auth-sign-up.md); sessão, confirmação de conta e área privada em [`0005-002-auth-confirm-account.md`](../.adrs/0005-002-auth-confirm-account.md); tokens de reset de senha em [`0007-004-auth-forgot-password.md`](../.adrs/0007-004-auth-forgot-password.md); redefinição de senha em [`0008-005-auth-reset-password.md`](../.adrs/0008-005-auth-reset-password.md); sign-in, sessão única e sign-out em [`0006-003-auth-sign-in.md`](../.adrs/0006-003-auth-sign-in.md); observabilidade da API (OpenTelemetry + LGTM) em [`0009-006-api-observability.md`](../.adrs/0009-006-api-observability.md); dashboard geral, telemetria de banco e runtime e alertas em [`0010-007-api-dashboard.md`](../.adrs/0010-007-api-dashboard.md); testes de carga com k6 em [`0011-008-api-load-test.md`](../.adrs/0011-008-api-load-test.md); slices hexagonais, com um request handler e um use case por endpoint, em [`0012-request-handlers-e-hexagonal.md`](../.adrs/0012-request-handlers-e-hexagonal.md), aplicadas a `auth` e `health` em [`0013-refactor-slices-auth-health.md`](../.adrs/0013-refactor-slices-auth-health.md); PostgreSQL nativo e migrações pelo Drizzle em [`0015-native-postgres.md`](../.adrs/0015-native-postgres.md); identidade visual, componentes de UI e MCP do Playwright em [`0016-ui-redesign.md`](../.adrs/0016-ui-redesign.md); experts, fontes e chat em [`0017-expert-agents.md`](../.adrs/0017-expert-agents.md).
+
+### Experts, fontes e chat
+
+Decisões e alternativas no [ADR 0017](../.adrs/0017-expert-agents.md).
+
+```
+app ──SSE──► API (Nest) ── grafo LangGraph: retrieve → respond → generateMedia
+              │                 │              │               │
+              │             Weaviate       Claude/GPT    OpenAI / Gemini
+              └─ PostgreSQL (conversas e fontes) e pasta STORAGE_DIR (arquivos e mídias)
+```
+
+- **Endpoints**, todos com sessão: `GET /experts`; `GET /sources`, `POST /sources/files`, `POST /sources/urls`, `POST /sources/:id/retry`, `DELETE /sources/:id`; `POST /chats`, `GET /chats/:id`, `POST /chats/:id/messages`, `GET /chats/:id/stream`, `POST /chats/:id/stop`, `POST /chats/:id/retry`; `GET /media/:id`. Recurso de outra pessoa responde `404`.
+- **Um grafo** para os nove experts, com `expertId` como parâmetro. Ele roda dentro da API; o serviço `langgraph` do Compose serve só ao Studio.
+- **Streaming (SSE):** `snapshot` com o que já existe, depois `delta`, `media` e `done`. A resposta continua no servidor se a página for fechada.
+- **Fontes:** `(user_id, content_key)` é único no PostgreSQL, o que garante a deduplicação. Cada pessoa é um tenant do Weaviate. O arquivo original fica em `STORAGE_DIR/<userId>/`.
+- **Uma única instância da API.** Respostas e processamentos em curso ficam em memória. Ao iniciar, a API marca como interrompido o que encontrar em andamento, inclusive o de outra instância ligada ao mesmo banco: não use o chat no `bun run dev` enquanto sobe o `stack:up` ou o `load:test`.
+- **Modelos** por variável de ambiente (`CHAT_MODEL`, `VISION_MODEL`, `IMAGE_MODEL`, `VIDEO_MODEL`, `TRANSCRIPTION_MODEL`). O de embeddings é fixo: trocá-lo inutilizaria os vetores existentes. O `gpt-image-2` tem desligamento anunciado para 2027-02-10.
+
+#### O que sai da máquina
+
+| Destino   | O que recebe                                                                    | Como evitar                                     |
+| --------- | ------------------------------------------------------------------------------- | ----------------------------------------------- |
+| Anthropic | Mensagens, trechos das fontes e imagens enviadas                                | `CHAT_MODEL` e `VISION_MODEL` de outro provedor |
+| OpenAI    | Texto das fontes e perguntas (embeddings) e pedidos de imagem                   | Sem a chave, não há fontes nem imagens          |
+| Gemini    | Áudios e vídeos enviados, apagados do Gemini após a leitura, e pedidos de vídeo | Sem a chave, não há áudio nem vídeo             |
+| LangSmith | Perguntas, respostas e trechos das fontes de cada execução                      | `LANGSMITH_TRACING=false` (padrão)              |
+
+Imagens, áudios e vídeos enviados nunca vão ao LangSmith. A stack LGTM é local e não recebe conteúdo algum.
 
 ## Direção planejada
 
-- **Back-end**: evoluir `apps/api/src/modules` com camadas + Vertical Slices por domínio (`auth` já existe; `agents`, `connectors` etc.), conforme [DEVELOPMENT.md](./DEVELOPMENT.md).
+- **Back-end**: evoluir `apps/api/src/modules` com camadas + Vertical Slices por domínio (`auth`, `experts`, `sources` e `chat` já existem), conforme [DEVELOPMENT.md](./DEVELOPMENT.md).
 - **Front-end**: telas de produto na área privada `/app/*` no `apps/app`, consumindo `@repo/ui` e as bases de Tailwind/shadcn.
-- **Produto**: concluir a autenticação (specs `002` a `005` em `.specs/`) e implementar experts, conectores e demandas em specs próprias.
+- **Produto**: integrações externas (Notion, Google Drive etc.), lista de conversas e workspaces, em specs próprias.
 - **Banco de dados**: PostgreSQL, com migrações versionadas em `apps/api/migrations/`.
 - **Observabilidade**: a API já exporta traces, métricas e logs (spec `006`); com dashboard geral, telemetria de banco e alertas (ADR 0010); próximos passos previstos são telemetria do front-end e notificação dos alertas, em specs próprias.
 - **Deploy e CI/CD**: fora do escopo desta fundação; definir em spec futura (alvo previsto: Vercel + um PostgreSQL gerenciado, com fornecedor a definir).

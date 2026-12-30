@@ -14,8 +14,8 @@ chat-agents/
 │  └─ typescript-config/    # @repo/typescript-config — configs TS estritas
 ├─ infra/observability/     # configs mínimas da stack LGTM (Loki, Tempo, Mimir)
 ├─ load/                    # testes de carga da API (k6)
-├─ scripts/                 # scripts de infraestrutura (infra:up/down, db:migrate, load:test)
-├─ docker-compose.yml       # PostgreSQL e stack LGTM (Grafana, Loki, Tempo, Mimir)
+├─ scripts/                 # scripts de infraestrutura (infra:up/down, stack:up, db:migrate, load:test)
+├─ docker-compose.yml       # PostgreSQL, Weaviate, stack LGTM e a aplicação (profile app)
 ├─ .docs/                   # documentação do projeto
 ├─ .opencode/commands/      # comandos do OpenCode (commit-and-push)
 ├─ .specs/ .plans/ .adrs/   # specs, planos e decisões arquiteturais
@@ -26,9 +26,28 @@ chat-agents/
 
 - **Bun** `1.4.4`
 - **Node.js** `>=24`
-- **Docker Desktop** em execução (para a infra local: PostgreSQL e LGTM)
+- **Docker Desktop** em execução (para a infra local: PostgreSQL, Weaviate e LGTM)
 
-## Setup
+## Tudo em Docker
+
+```bash
+bun run env:setup    # cria o .env; preencha as chaves antes de continuar
+bun run stack:up     # infra, migrações, API, app e servidor LangGraph
+```
+
+O app fica em http://localhost:5173. A primeira execução leva alguns minutos para construir as imagens. Encerre o `bun run dev` antes, porque as portas são as mesmas; para usar outras, mude `API_HOST_PORT`, `APP_HOST_PORT` e `LANGGRAPH_HOST_PORT` no `.env`. `bun run infra:down` derruba tudo sem apagar os dados.
+
+| Chave no `.env`                             | Para quê                                                                |
+| ------------------------------------------- | ----------------------------------------------------------------------- |
+| `ANTHROPIC_API_KEY`                         | Respostas do chat e leitura de imagens                                  |
+| `OPENAI_API_KEY`                            | Fontes (embeddings) e geração de imagens                                |
+| `GEMINI_API_KEY`                            | Áudio, vídeo e geração de vídeos; use um projeto com cobrança ativa     |
+| `LANGSMITH_API_KEY`                         | Opcional: avaliações, Studio e, com `LANGSMITH_TRACING=true`, os traces |
+| `MAILTRAP_API_TOKEN`, `MAILTRAP_SANDBOX_ID` | E-mail de confirmação de conta                                          |
+
+Sem uma chave, a API sobe, e o app avisa quando o recurso depender dela. O que é enviado a cada serviço está em [Arquitetura](./.docs/ARCHITECTURE.md#o-que-sai-da-máquina).
+
+## Setup para desenvolvimento
 
 ```bash
 bun install
@@ -62,26 +81,29 @@ bun run dev --filter=api       # sobe apenas a API
 bun run dev --filter=app       # sobe apenas o app
 ```
 
-- API: http://localhost:3000/ → `200` com `{"message":"Hello World"}`
-- App: http://localhost:5173/ → título `Hello World`
+- API: http://localhost:3000/api/v1/health → `200` com `{"status":"ok"}`
+- App: http://localhost:5173/ → sign-in ou, com sessão, o chat com os experts
 
 ### Scripts da raiz
 
-| Comando               | O que faz                                                  |
-| --------------------- | ---------------------------------------------------------- |
-| `bun run dev`         | Sobe `api` e `app` em modo desenvolvimento via Turborepo   |
-| `bun run build`       | Gera o build de apps/pacotes via Turborepo                 |
-| `bun run lint`        | Roda OXLint nos workspaces e nos scripts da raiz           |
-| `bun run format`      | Formata o monorepo com OXFmt                               |
-| `bun run codes:fix`   | Aplica correções do OXLint (`--fix`) e formatação do OXFmt |
-| `bun run types:check` | Checa tipos em todos os workspaces e nos scripts da raiz   |
-| `bun run test`        | Roda testes Vitest (unitários/integração) nos workspaces   |
-| `bun run test:e2e`    | Roda E2E: Supertest da API e Playwright do app             |
-| `bun run local:setup` | Instala, cria o `.env`, sobe a infra e aplica as migrações |
-| `bun run infra:up`    | Sobe o PostgreSQL e a stack LGTM                           |
-| `bun run infra:down`  | Derruba o PostgreSQL e a stack LGTM, sem apagar os dados   |
-| `bun run db:migrate`  | Aplica as migrações pendentes no banco de `DATABASE_URL`   |
-| `bun run load:test`   | Roda os testes de carga da API com k6 (ver QA)             |
+| Comando                 | O que faz                                                    |
+| ----------------------- | ------------------------------------------------------------ |
+| `bun run dev`           | Sobe `api` e `app` em modo desenvolvimento via Turborepo     |
+| `bun run build`         | Gera o build de apps/pacotes via Turborepo                   |
+| `bun run lint`          | Roda OXLint nos workspaces e nos scripts da raiz             |
+| `bun run format`        | Formata o monorepo com OXFmt                                 |
+| `bun run codes:fix`     | Aplica correções do OXLint (`--fix`) e formatação do OXFmt   |
+| `bun run types:check`   | Checa tipos em todos os workspaces e nos scripts da raiz     |
+| `bun run test`          | Roda testes Vitest (unitários/integração) nos workspaces     |
+| `bun run test:e2e`      | Roda E2E: Supertest da API e Playwright do app               |
+| `bun run local:setup`   | Instala, cria o `.env`, sobe a infra e aplica as migrações   |
+| `bun run stack:up`      | Sobe o projeto inteiro em Docker                             |
+| `bun run infra:up`      | Sobe PostgreSQL, Weaviate e a stack LGTM                     |
+| `bun run infra:down`    | Derruba a infra e a aplicação em Docker, sem apagar os dados |
+| `bun run test:weaviate` | Testa a busca e o isolamento no Weaviate real                |
+| `bun run evals`         | Avalia os experts com os modelos reais (ver QA)              |
+| `bun run db:migrate`    | Aplica as migrações pendentes no banco de `DATABASE_URL`     |
+| `bun run load:test`     | Roda os testes de carga da API com k6 (ver QA)               |
 
 Também é possível rodar por workspace, por exemplo `bun run --cwd apps/api test` ou `bunx turbo run lint --filter=app`.
 
@@ -99,6 +121,8 @@ bun run infra:down
   - Tempo: http://localhost:3200 (OTLP em `4317`/`4318`)
   - Mimir: http://localhost:9009
 - **PostgreSQL** (`docker-compose.yml`): `postgresql://postgres:postgres@127.0.0.1:5432/chat_agents`. Os dados ficam no volume `postgres-data`; para abrir um terminal SQL, use `docker compose exec postgres psql -U postgres chat_agents`.
+
+- **Weaviate:** http://127.0.0.1:8080, com dados no volume `weaviate-data`.
 
 ### MCP do Playwright
 

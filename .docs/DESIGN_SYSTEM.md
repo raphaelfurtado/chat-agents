@@ -15,10 +15,14 @@
   - `src/components/` (composições):
     - `SplitPage`: página inteira fora da área privada, com conteúdo à esquerda e mesa à direita; até `lg`, a mesa vira uma faixa no topo.
     - `RoundTable`: a mesa e suas cenas (ver [DESIGN.md](./DESIGN.md)). É decorativa: o texto da página sempre diz o mesmo.
+      Com `experts`, mostra todos os assentos e destaca o ativo.
     - `PageHeading` e `PageIntro`: `h1` e texto de apoio.
     - `Brand` e `SkipLink`. Todo layout começa pelo `SkipLink` e tem `<main id="main" tabIndex={-1}>`.
   - `src/app/app-page.tsx` (`AppPage`): página da área privada com a mesa ao lado do conteúdo.
   - `src/features/auth/`: `FormField` (label, campo e dica ou erro ligados por `aria-describedby`) e `PasswordField` (com botão de mostrar e ocultar; use `toggleName` quando houver duas senhas).
+  - `src/features/chat/`: `Composer` (barra inferior), `AnswerView` (uma resposta, com mídias e fontes), `ExpertBadge` (nome do expert na cor dele) e `Markdown`.
+    - `Markdown` é o único lugar que exibe texto de modelos. HTML vira texto, links `javascript:` perdem o endereço e imagens não são carregadas. Não use `dangerouslySetInnerHTML` nem outro renderizador.
+  - `src/features/sources/`: `SourcesPanel`, um `<dialog>` nativo aberto com `showModal()`.
   - Ícones via `lucide-react`.
 - **Tokens**: paleta pastel, neutros e cor de ação de [DESIGN.md](./DESIGN.md) mapeados para tokens semânticos (`--background`, `--primary`, `--primary-hover`, `--secondary`, `--muted`, `--accent`, `--destructive`, `--destructive-surface`, `--success-surface`, `--expert-*`, `--border`, `--input`, `--ring`, `--chart-*`, `--sidebar-*`) e expostos ao Tailwind via `@theme inline`. As 10 cores da paleta também são utilitários (`bg-mint-cream`, `bg-petal-frost` etc.). Cantos: `--radius` de `0.625rem`. Tema **claro apenas** (sem dark mode).
 - **Fontes**: Schibsted Grotesk e Geist Mono, carregadas via `@font-face` em `src/index.css` a partir de `src/assets/fonts/`.

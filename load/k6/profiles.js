@@ -1,7 +1,8 @@
 /**
  * Arrival rates (iterations per second) per scenario. Each sign-up, sign-in and password reset
  * costs one bcrypt hash, so `journey` (four hashes) and `rejected` are what load the CPU;
- * `browse` loads HTTP and the database.
+ * `browse` loads HTTP and the database. `chat` adds files, vectors, streaming and media, with fake
+ * AI providers.
  *
  * Stages are `[seconds, target rate]`.
  */
@@ -13,6 +14,7 @@ export const PROFILES = {
     journey: { start: 1, stages: [[20, 1]], maxVUs: 20 },
     browse: { start: 5, stages: [[20, 5]], maxVUs: 20 },
     rejected: { start: 1, stages: [[20, 1]], maxVUs: 20 },
+    chat: { start: 1, stages: [[20, 1]], maxVUs: 20 },
   },
   /** Everyday traffic with a peak; fails when latency or errors go over the thresholds. */
   load: {
@@ -41,6 +43,17 @@ export const PROFILES = {
       maxVUs: 100,
     },
     rejected: {
+      start: 0.2,
+      stages: [
+        [60, 1],
+        [180, 1],
+        [30, 2],
+        [60, 2],
+        [30, 0.2],
+      ],
+      maxVUs: 50,
+    },
+    chat: {
       start: 0.2,
       stages: [
         [60, 1],
@@ -89,6 +102,17 @@ export const PROFILES = {
       ],
       maxVUs: 200,
     },
+    chat: {
+      start: 1,
+      stages: [
+        [60, 2],
+        [60, 4],
+        [60, 6],
+        [60, 8],
+        [60, 1],
+      ],
+      maxVUs: 200,
+    },
   },
   /** Moderate load for a long time: fills the dashboards and exposes leaks. */
   soak: {
@@ -113,6 +137,15 @@ export const PROFILES = {
       maxVUs: 100,
     },
     rejected: {
+      start: 0.2,
+      stages: [
+        [60, 0.5],
+        [1680, 0.5],
+        [60, 0.2],
+      ],
+      maxVUs: 50,
+    },
+    chat: {
       start: 0.2,
       stages: [
         [60, 0.5],

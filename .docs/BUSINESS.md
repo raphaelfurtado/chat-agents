@@ -4,22 +4,30 @@
 
 Plataforma (chat-agents) para criar e gerenciar **agentes customizados** — os "experts" — especializados em uma área ou posição da empresa. Cada expert atua como um profissional daquele cargo, analisando dados reais da empresa para responder demandas e apoiar decisões.
 
-Exemplos de experts:
+Os nove experts disponíveis:
 
-- **CEO expert**: visão/atuação de CEO — estratégia, visão geral do negócio.
-- **CMO expert**: visão/atuação de CMO — marketing.
-- **CTO expert**: visão/atuação de CTO — tecnologia.
+| Expert                    | Atuação                                                                                        |
+| ------------------------- | ---------------------------------------------------------------------------------------------- |
+| CEO                       | Estratégia, prioridades e visão geral                                                          |
+| CTO                       | Tecnologia, arquitetura, segurança e time de engenharia                                        |
+| CMO                       | Marca, posicionamento, aquisição e campanhas                                                   |
+| CFO                       | Caixa, orçamento, margem, preço e risco financeiro                                             |
+| COO                       | Processos, eficiência, capacidade e execução                                                   |
+| CPO                       | Descoberta, roadmap, priorização e métricas de uso                                             |
+| Sales Director            | Pipeline, processo de vendas, metas, negociação e previsão                                     |
+| Customer Success Director | Adoção, saúde das contas, renovação e expansão em toda a base                                  |
+| Customer Hero Director    | Atendimento, retenção e encantamento; assume casos críticos, como uma conta prestes a cancelar |
 
 ## Como funciona
 
 A plataforma se conecta a fontes externas de dados (conectores) para puxar informações da empresa. Com esses dados como contexto, os experts realizam seus trabalhos conforme a demanda/pedido do usuário.
 
+Conexões disponíveis: arquivos PDF, TXT, Markdown, JPG, PNG, MP3 e MP4, e páginas públicas da web por URL.
+
 Conectores previstos (exemplos, não exaustivo):
 
 - Notion
 - Google Drive
-- PDF
-- Markdown
 - Confluence
 - Jira
 - Linear
@@ -37,15 +45,20 @@ Conectores previstos (exemplos, não exaustivo):
 | Fonte de dados  | Documento/registro importado por um conector (ex.: PDF, página, arquivo) |
 | Demanda         | Pedido do usuário executado por um expert usando o contexto disponível   |
 
-> Os nomes acima são conceituais: ainda não há modelo de dados ou código de domínio implementado.
+Regras em vigor:
+
+- Fontes e conversas pertencem a uma pessoa. Ninguém vê nem pesquisa as de outra.
+- O mesmo conteúdo enviado de novo pela mesma pessoa reutiliza a fonte existente, sem novo processamento. Uma URL já importada não é baixada de novo; para atualizá-la, a pessoa a remove e adiciona outra vez.
+- Com fontes anexadas (até cinco), a conversa usa só elas; sem anexos, usa todas as prontas.
+- O expert cita as fontes que usou e diz quando não tem o dado.
 
 ## Status
 
-Projeto em fase inicial. A fundação técnica está implementada (apps `api` e `app`, ferramental de lint/format/tipos, testes, hooks e infra local); ainda não há implementação de produto. Ver [ARCHITECTURE.md](./ARCHITECTURE.md).
+Autenticação e chat com os nove experts estão implementados (spec `014`). Integrações com Notion, Google Drive e semelhantes ainda não existem. Ver [ARCHITECTURE.md](./ARCHITECTURE.md).
 
 ## Pontos em aberto (a definir)
 
 - Modelo de tenancy/workspaces e permissões.
-- Quais conectores serão implementados primeiro e seus requisitos de autenticação.
-- Como o contexto recuperado dos conectores é isolado por expert/empresa.
+- Quais integrações externas virão primeiro e seus requisitos de autenticação.
+- Se as fontes poderão ser compartilhadas por uma empresa ou restritas a alguns experts.
 - Modelo de cobrança/monetização.
