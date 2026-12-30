@@ -1,22 +1,19 @@
 import { useMutation } from "@tanstack/react-query";
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import { Link } from "react-router";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { PageHeading, PageIntro } from "@/components/page-heading";
+import { SplitPage } from "@/components/split-page";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { TextLink } from "@/components/ui/text-link";
 import { fieldErrorsFrom, postJson } from "@/lib/api-client";
-import { FormField } from "../sign-up/form-field";
+import { FormField } from "../form-field";
 import { type ForgotPasswordValues, validateForgotPassword } from "./forgot-password-schema";
-
-// Spec 003 delivers this page; the link is already in place.
-const SIGN_IN_PATH = "/auth/sign-in";
 
 function BackToSignIn() {
   return (
-    <Link
-      to={SIGN_IN_PATH}
-      className={buttonVariants({ variant: "link", className: "mt-6 h-auto px-0" })}
-    >
-      Back to sign in
-    </Link>
+    <p className="mt-7">
+      <TextLink to="/auth/sign-in">Back to sign in</TextLink>
+    </p>
   );
 }
 
@@ -60,12 +57,15 @@ export function ForgotPasswordPage() {
   const unexpectedError = requestReset.isError && !fieldErrorsFrom(requestReset.error);
 
   return (
-    <>
+    <SplitPage
+      scene="open"
+      caption="Bring a decision to the table. Your experts answer with your company's own data."
+    >
       <title>Forgot your password? | chat-agents</title>
-      <h1 className="text-3xl font-semibold tracking-tight text-balance">Forgot your password?</h1>
-      <p className="mt-2 text-[15px] text-muted-foreground text-pretty">
+      <PageHeading>Forgot your password?</PageHeading>
+      <PageIntro>
         Enter the email you use for chat-agents and we'll send you a link to choose a new password.
-      </p>
+      </PageIntro>
 
       <form noValidate onSubmit={handleSubmit} className="mt-8 grid gap-5">
         <FormField
@@ -81,21 +81,18 @@ export function ForgotPasswordPage() {
         />
 
         {unexpectedError ? (
-          <p
-            role="alert"
-            className="rounded-md border border-destructive/30 bg-soft-blush px-3 py-2 text-sm text-destructive"
-          >
+          <Alert variant="error">
             We couldn't send the reset link right now. Check your connection and try again.
-          </p>
+          </Alert>
         ) : null}
 
-        <Button type="submit" size="lg" className="mt-1 w-full" disabled={requestReset.isPending}>
+        <Button type="submit" size="lg" className="mt-2 w-full" pending={requestReset.isPending}>
           {requestReset.isPending ? "Sending reset link…" : "Send reset link"}
         </Button>
       </form>
 
       <BackToSignIn />
-    </>
+    </SplitPage>
   );
 }
 
@@ -107,23 +104,19 @@ function CheckYourEmail() {
   }, []);
 
   return (
-    <>
+    <SplitPage scene="mail" caption="Open the link on any device to continue.">
       <title>Check your email | chat-agents</title>
-      <h1
-        ref={headingRef}
-        tabIndex={-1}
-        className="text-3xl font-semibold tracking-tight text-balance focus:outline-none"
-      >
+      <PageHeading ref={headingRef} tabIndex={-1}>
         Check your email
-      </h1>
-      <output className="mt-3 block text-[15px] text-pretty">
+      </PageHeading>
+      <output className="mt-4 block text-pretty">
         If an account exists for this email, you will receive a reset link.
       </output>
-      <p className="mt-3 text-[15px] text-muted-foreground text-pretty">
+      <p className="mt-3 text-muted-foreground text-pretty">
         The link expires in 1 hour. If it doesn't arrive in a few minutes, check your spam folder or
         request a new one.
       </p>
       <BackToSignIn />
-    </>
+    </SplitPage>
   );
 }

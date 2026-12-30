@@ -4,6 +4,17 @@
       "type": "stdio",
       "command": "bun",
       "args": ["scripts/mcp-grafana.ts"]
+    },
+    "playwright": {
+      "type": "stdio",
+      "command": "bunx",
+      "args": [
+        "@playwright/mcp@0.0.88",
+        "--headless",
+        "--isolated",
+        "--output-dir",
+        "test-results/playwright-mcp"
+      ]
     }
   }
 }

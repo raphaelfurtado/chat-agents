@@ -1,7 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
+import { PageHeading } from "@/components/page-heading";
+import { SplitPage } from "@/components/split-page";
+import { Alert } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { ApiError, postJson } from "@/lib/api-client";
 import { SESSION_QUERY_KEY, type SessionUser } from "../session/session";
 
@@ -46,39 +50,31 @@ export function ConfirmAccountPage() {
   }
 
   return (
-    <>
+    <SplitPage scene="joining" caption="Your seat is almost ready.">
       <title>Confirming your account | chat-agents</title>
-      <h1 className="text-3xl font-semibold tracking-tight text-balance">Confirm your account</h1>
-      <output className="mt-3 flex items-center gap-3 text-[15px] text-muted-foreground">
-        <span
-          aria-hidden="true"
-          className="size-4 shrink-0 animate-spin rounded-full border-2 border-powder-blue border-t-ring motion-reduce:animate-none"
-        />
+      <PageHeading>Confirm your account</PageHeading>
+      <output className="mt-4 flex items-center gap-3 text-muted-foreground">
+        <Spinner />
         Confirming your account…
       </output>
-    </>
+    </SplitPage>
   );
 }
 
 function ConfirmationFailed({ message }: { message: string }) {
   return (
-    <>
+    <SplitPage scene="empty" caption="A new link brings you back to the table.">
       <title>This link can't be used | chat-agents</title>
-      <h1 className="text-3xl font-semibold tracking-tight text-balance">
-        This link can't be used
-      </h1>
-      <p
-        role="alert"
-        className="mt-4 rounded-md border border-destructive/30 bg-soft-blush px-3 py-2 text-sm text-destructive"
-      >
+      <PageHeading>This link can't be used</PageHeading>
+      <Alert variant="error" className="mt-5">
         {message}
-      </p>
-      <p className="mt-3 text-[15px] text-muted-foreground text-pretty">
+      </Alert>
+      <p className="mt-4 text-muted-foreground text-pretty">
         Confirmation links work once and expire after 24 hours. Sign up again to get a new one.
       </p>
-      <Link to="/auth/sign-up" className={buttonVariants({ size: "lg", className: "mt-6" })}>
+      <Link to="/auth/sign-up" className={buttonVariants({ size: "lg", className: "mt-7" })}>
         Sign up again
       </Link>
-    </>
+    </SplitPage>
   );
 }
